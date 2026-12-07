@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="module" client="site" method="upgrade">
+  <name>MOD_DONGGALABAHARI_JADWAL</name>
+  <author>Mohamad Rinaldi</author>
+  <creationDate>2026-12-06</creationDate>
+  <version>1.0.0</version>
+  <description>Modul Joomla untuk menampilkan daftar jadwal keberangkatan dan tarif kapal laut Donggala Bahari Express.</description>
+  <namespace path="src">DonggalaBahari\Module\Jadwal</namespace>
+  <files>
+    <folder module="mod_donggalabahari_jadwal">services</folder>
+    <folder>src</folder>
+    <folder>tmpl</folder>
+  </files>
+</extension>

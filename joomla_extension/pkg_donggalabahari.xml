@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+  <name>Donggala Bahari Express Package</name>
+  <packagename>donggalabahari</packagename>
+  <version>1.0.0</version>
+  <creationDate>2026-12-06</creationDate>
+  <author>Mohamad Rinaldi</author>
+  <authorEmail>admin@donggalabahari.id</authorEmail>
+  <description>Paket lengkap Joomla 4/5 untuk Donggala Bahari Express (Komponen Pemesanan Tiket Kapal Laut, QRIS DANA, Antrean E-Tiket Reseller, Kas Usaha, dan Modul Jadwal).</description>
+  <files folder="packages">
+    <file type="component" id="com_donggalabahari">com_donggalabahari.zip</file>
+    <file type="module" id="mod_donggalabahari_jadwal" client="site">mod_donggalabahari_jadwal.zip</file>
+  </files>
+</extension>

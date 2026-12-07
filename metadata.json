@@ -1,0 +1,8 @@
+{
+  "name": "Donggala Bahari Express",
+  "description": "Aplikasi web mobile-first pemesanan tiket kapal laut wilayah Donggala & Sulawesi Tengah, pembayaran QRIS DANA, antrean E-Tiket reseller, pembukuan kas usaha, dan generator poster promosi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

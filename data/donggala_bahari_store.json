@@ -1,0 +1,1462 @@
+{
+  "app_settings": {
+    "id": 1,
+    "app_name": "Donggala Bahari Express",
+    "tagline": "Layanan Pemesanan Tiket Kapal Laut Resmi & Cepat Sulawesi Tengah",
+    "operational_region": "Kabupaten Donggala & Sulawesi Tengah (Donggala, Pantoloan/Palu, Wani)",
+    "owner_name": "Mohamad Rinaldi",
+    "admin_whatsapp": "6285299203889",
+    "admin_whatsapp_display": "085299203889",
+    "admin_email": "admin@donggalabahari.id",
+    "qris_merchant_name": "DONGGALA BAHARI EXPRESS - MOHAMAD RINALDI",
+    "qris_nmid": "ID1026384920194",
+    "qris_dana_number": "085299203889",
+    "qris_payload_string": "00020101021126610014ID.CO.DANA.WWW011893600915308529920388902152026000012345670303UMI51440014ID.CO.QRIS.WWW0215ID10263849201940303UMI5204472253033605802ID5925DONGGALA BAHARI EXPRESS6008DONGGALA6105943516304A1B2",
+    "qris_image_url": null,
+    "promo_banner_text": "Diskon langsung per rute tanpa kode promo untuk keberangkatan dari Donggala, Pantoloan/Palu & Wani",
+    "updated_at": "2026-12-07T03:52:02.028Z"
+  },
+  "admin_credentials": {
+    "id": 1,
+    "pin_hash": "0a2b1f88d6b13c2ad353a5131274c8b7498fb0a5a4427ef77f590bbfa18f87ecc1cceff012552b071d219ed80b9a55512681934ce3c31d703cda41e5c4057e2f",
+    "pin_salt": "99024387a83462d418d880e9fdc4cf65",
+    "updated_at": "2026-12-07T04:02:48.862Z"
+  },
+  "routes_schedules": [
+    {
+      "id": 1,
+      "origin_port": "Donggala",
+      "destination_port": "Balikpapan",
+      "ship_name": "KM. Dharma Kencana V",
+      "operator_name": "PT. Dharma Lautan Utama",
+      "departure_date": "2026-12-09",
+      "departure_time": "14:00",
+      "arrival_estimate": "16 Jam (Tiba 06:00 WITA)",
+      "price_ekonomi": 335000,
+      "price_bisnis": 435000,
+      "price_vip": 1010000,
+      "route_discount_amount": 0,
+      "route_discount_label": "Tarif Resmi DLU Update 01 Okt 2026",
+      "seats_available": 96,
+      "source_provider": "dlu_monitor",
+      "is_active": 1,
+      "created_at": "2026-12-07T03:52:02.028Z",
+      "updated_at": "2026-12-07T03:52:02.028Z",
+      "passenger_tariffs": {
+        "Ekonomi": {
+          "dewasa": 335000,
+          "anak": 255000,
+          "bayi": 35000
+        },
+        "Ekonomi Duduk": {
+          "dewasa": 335000,
+          "anak": 255000,
+          "bayi": 35000
+        },
+        "Ekonomi Tidur": {
+          "dewasa": 345000,
+          "anak": 265000,
+          "bayi": 35000
+        },
+        "Kelas 3 / Cabin": {
+          "dewasa": 405000,
+          "anak": 310000,
+          "bayi": 45000
+        },
+        "Kelas 3 (Sea View)": {
+          "dewasa": 420000,
+          "anak": 320000,
+          "bayi": 45000
+        },
+        "Kelas 2": {
+          "dewasa": 435000,
+          "anak": 335000,
+          "bayi": 45000
+        },
+        "Kelas 2 (Sea View)": {
+          "dewasa": 450000,
+          "anak": 345000,
+          "bayi": 50000
+        },
+        "Kelas 1": {
+          "dewasa": 465000,
+          "anak": 355000,
+          "bayi": 50000
+        },
+        "VIP": {
+          "dewasa": 1010000,
+          "anak": 1010000,
+          "bayi": 1010000
+        }
+      },
+      "vehicle_tariffs": [
+        {
+          "golongan": "II.A",
+          "label": "Sepeda Motor (Di Bawah 250cc)",
+          "price_kosong": 356200,
+          "price_isi": null
+        },
+        {
+          "golongan": "II.B",
+          "label": "Sepeda Motor (Diatas 250cc)",
+          "price_kosong": 861200,
+          "price_isi": null
+        },
+        {
+          "golongan": "III.A",
+          "label": "Kendaraan Mobil (0 s/d 2.000cc)",
+          "price_kosong": 2317000,
+          "price_isi": 2917000
+        },
+        {
+          "golongan": "III.B",
+          "label": "Kendaraan Mobil (2.000cc Ke Atas)",
+          "price_kosong": 2977000,
+          "price_isi": 3577000
+        },
+        {
+          "golongan": "IV.A",
+          "label": "Kendaraan Mobil ELF / Hiace",
+          "price_kosong": 4340000,
+          "price_isi": 5699000
+        },
+        {
+          "golongan": "IV.B",
+          "label": "Truk / Bus Sedang Bak Besi/Kayu",
+          "price_kosong": 4544000,
+          "price_isi": 5919000
+        },
+        {
+          "golongan": "IV.C",
+          "label": "Truk / Bus Sedang (Lebih Dari 7 m)",
+          "price_kosong": 5864000,
+          "price_isi": 7514000
+        },
+        {
+          "golongan": "V.B",
+          "label": "Truk / Bus Besar Bak Besi/Kayu",
+          "price_kosong": 6328000,
+          "price_isi": 8253000
+        },
+        {
+          "golongan": "V.C",
+          "label": "Truk / Bus Besar (Lebih Dari 10 m)",
+          "price_kosong": 7478000,
+          "price_isi": 10118000
+        },
+        {
+          "golongan": "VI.B",
+          "label": "Tronton Bak Besi/Kayu (Roda 10)",
+          "price_kosong": 7848000,
+          "price_isi": 10873000
+        },
+        {
+          "golongan": "VI.C",
+          "label": "Tronton Trailer / Crane (Roda 10)",
+          "price_kosong": 12963000,
+          "price_isi": 17573000
+        },
+        {
+          "golongan": "VII",
+          "label": "Alat Berat",
+          "price_kosong": null,
+          "price_isi": null,
+          "is_nego": true
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "origin_port": "Donggala",
+      "destination_port": "Surabaya",
+      "ship_name": "KM. Dharma Kencana V",
+      "operator_name": "PT. Dharma Lautan Utama",
+      "departure_date": "2026-12-11",
+      "departure_time": "12:00",
+      "arrival_estimate": "36 Jam (Via Balikpapan)",
+      "price_ekonomi": 785000,
+      "price_bisnis": 1015000,
+      "price_vip": 2360000,
+      "passenger_tariffs": {
+        "Ekonomi": {
+          "dewasa": 785000,
+          "anak": 595000,
+          "bayi": 85000
+        },
+        "Ekonomi Duduk": {
+          "dewasa": 785000,
+          "anak": 595000,
+          "bayi": 85000
+        },
+        "Ekonomi Tidur": {
+          "dewasa": 795000,
+          "anak": 605000,
+          "bayi": 85000
+        },
+        "Kelas 3 / Cabin": {
+          "dewasa": 940000,
+          "anak": 710000,
+          "bayi": 105000
+        },
+        "Kelas 3 (Sea View)": {
+          "dewasa": 970000,
+          "anak": 735000,
+          "bayi": 105000
+        },
+        "Kelas 2": {
+          "dewasa": 1015000,
+          "anak": 770000,
+          "bayi": 110000
+        },
+        "Kelas 2 (Sea View)": {
+          "dewasa": 1050000,
+          "anak": 795000,
+          "bayi": 115000
+        },
+        "Kelas 1": {
+          "dewasa": 1090000,
+          "anak": 825000,
+          "bayi": 120000
+        },
+        "VIP": {
+          "dewasa": 2360000,
+          "anak": 2360000,
+          "bayi": 2360000
+        }
+      },
+      "vehicle_tariffs": [
+        {
+          "golongan": "II.A",
+          "label": "Sepeda Motor (Di Bawah 250cc)",
+          "price_kosong": 1006200,
+          "price_isi": null
+        },
+        {
+          "golongan": "II.B",
+          "label": "Sepeda Motor (Diatas 250cc)",
+          "price_kosong": 1926200,
+          "price_isi": null
+        },
+        {
+          "golongan": "III.A",
+          "label": "Kendaraan Mobil (0 s/d 2.000cc)",
+          "price_kosong": 3857000,
+          "price_isi": 5057000
+        },
+        {
+          "golongan": "III.B",
+          "label": "Kendaraan Mobil (2.000cc Ke Atas)",
+          "price_kosong": 4722000,
+          "price_isi": 5922000
+        },
+        {
+          "golongan": "IV.A",
+          "label": "Kendaraan Mobil ELF / Hiace",
+          "price_kosong": 7244000,
+          "price_isi": 10004000
+        },
+        {
+          "golongan": "IV.B",
+          "label": "Truk / Bus Sedang Bak Besi/Kayu",
+          "price_kosong": 8224000,
+          "price_isi": 10984000
+        },
+        {
+          "golongan": "IV.C",
+          "label": "Truk / Bus Sedang (Lebih Dari 7 m)",
+          "price_kosong": 11389000,
+          "price_isi": 14839000
+        },
+        {
+          "golongan": "V.B",
+          "label": "Truk / Bus Besar Bak Besi/Kayu",
+          "price_kosong": 11868000,
+          "price_isi": 16698000
+        },
+        {
+          "golongan": "V.C",
+          "label": "Truk / Bus Besar (Lebih Dari 10 m)",
+          "price_kosong": 17333000,
+          "price_isi": 22853000
+        },
+        {
+          "golongan": "VI.B",
+          "label": "Tronton Bak Besi/Kayu (Roda 10)",
+          "price_kosong": 19663000,
+          "price_isi": 26563000
+        },
+        {
+          "golongan": "VI.C",
+          "label": "Tronton Trailer / Crane (Roda 10)",
+          "price_kosong": 24898000,
+          "price_isi": 33868000
+        },
+        {
+          "golongan": "VII",
+          "label": "Alat Berat",
+          "price_kosong": null,
+          "price_isi": null,
+          "is_nego": true
+        }
+      ],
+      "route_discount_amount": 0,
+      "route_discount_label": "Tarif Resmi DLU Update 01 Okt 2026",
+      "seats_available": 120,
+      "source_provider": "dlu_official",
+      "is_active": 1,
+      "created_at": "2026-12-07T04:16:58.659Z",
+      "updated_at": "2026-12-07T04:16:58.659Z"
+    },
+    {
+      "id": 2,
+      "origin_port": "Pantoloan/Palu",
+      "destination_port": "Balikpapan",
+      "ship_name": "KM Lambelu",
+      "operator_name": "PELNI / Mitra Reseller",
+      "departure_date": "2026-12-10",
+      "departure_time": "16:30",
+      "arrival_estimate": "15 Jam (Tiba 07:30 WITA)",
+      "price_ekonomi": 295000,
+      "price_bisnis": 425000,
+      "price_vip": 590000,
+      "route_discount_amount": 20000,
+      "route_discount_label": "Potongan Langsung Pantoloan",
+      "seats_available": 110,
+      "source_provider": "darmawisata_monitor",
+      "is_active": 1,
+      "created_at": "2026-12-07T03:52:02.028Z",
+      "updated_at": "2026-12-07T03:52:02.028Z",
+      "passenger_tariffs": {
+        "Ekonomi": {
+          "dewasa": 295000,
+          "anak": 225000,
+          "bayi": 30000
+        },
+        "Ekonomi Duduk": {
+          "dewasa": 295000,
+          "anak": 225000,
+          "bayi": 30000
+        },
+        "Ekonomi Tidur": {
+          "dewasa": 305000,
+          "anak": 230000,
+          "bayi": 30000
+        },
+        "Kelas 3 / Cabin": {
+          "dewasa": 355000,
+          "anak": 270000,
+          "bayi": 40000
+        },
+        "Kelas 3 (Sea View)": {
+          "dewasa": 370000,
+          "anak": 280000,
+          "bayi": 40000
+        },
+        "Kelas 2": {
+          "dewasa": 425000,
+          "anak": 325000,
+          "bayi": 45000
+        },
+        "Kelas 2 (Sea View)": {
+          "dewasa": 440000,
+          "anak": 335000,
+          "bayi": 45000
+        },
+        "Kelas 1": {
+          "dewasa": 455000,
+          "anak": 345000,
+          "bayi": 50000
+        },
+        "VIP": {
+          "dewasa": 590000,
+          "anak": 590000,
+          "bayi": 590000
+        }
+      },
+      "vehicle_tariffs": [
+        {
+          "golongan": "II.A",
+          "label": "Sepeda Motor (Di Bawah 250cc)",
+          "price_kosong": 314000,
+          "price_isi": null
+        },
+        {
+          "golongan": "II.B",
+          "label": "Sepeda Motor (Diatas 250cc)",
+          "price_kosong": 758000,
+          "price_isi": null
+        },
+        {
+          "golongan": "III.A",
+          "label": "Kendaraan Mobil (0 s/d 2.000cc)",
+          "price_kosong": 2040000,
+          "price_isi": 2569000
+        },
+        {
+          "golongan": "III.B",
+          "label": "Kendaraan Mobil (2.000cc Ke Atas)",
+          "price_kosong": 2622000,
+          "price_isi": 3150000
+        },
+        {
+          "golongan": "IV.A",
+          "label": "Kendaraan Mobil ELF / Hiace",
+          "price_kosong": 3822000,
+          "price_isi": 5019000
+        },
+        {
+          "golongan": "IV.B",
+          "label": "Truk / Bus Sedang Bak Besi/Kayu",
+          "price_kosong": 4001000,
+          "price_isi": 5212000
+        },
+        {
+          "golongan": "IV.C",
+          "label": "Truk / Bus Sedang (Lebih Dari 7 m)",
+          "price_kosong": 5164000,
+          "price_isi": 6617000
+        },
+        {
+          "golongan": "V.B",
+          "label": "Truk / Bus Besar Bak Besi/Kayu",
+          "price_kosong": 5572000,
+          "price_isi": 7268000
+        },
+        {
+          "golongan": "V.C",
+          "label": "Truk / Bus Besar (Lebih Dari 10 m)",
+          "price_kosong": 6585000,
+          "price_isi": 8910000
+        },
+        {
+          "golongan": "VI.B",
+          "label": "Tronton Bak Besi/Kayu (Roda 10)",
+          "price_kosong": 6911000,
+          "price_isi": 9575000
+        },
+        {
+          "golongan": "VI.C",
+          "label": "Tronton Trailer / Crane (Roda 10)",
+          "price_kosong": 11415000,
+          "price_isi": 15475000
+        },
+        {
+          "golongan": "VII",
+          "label": "Alat Berat",
+          "price_kosong": null,
+          "price_isi": null,
+          "is_nego": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "origin_port": "Donggala",
+      "destination_port": "Samarinda",
+      "ship_name": "KM Kirana IX",
+      "operator_name": "PT Dharma Lautan Utama",
+      "departure_date": "2026-12-11",
+      "departure_time": "11:00",
+      "arrival_estimate": "19 Jam (Tiba 06:00 WITA)",
+      "price_ekonomi": 340000,
+      "price_bisnis": 480000,
+      "price_vip": 660000,
+      "route_discount_amount": 30000,
+      "route_discount_label": "Promo Rute Langsung Samarinda",
+      "seats_available": 84,
+      "source_provider": "dlu_monitor",
+      "is_active": 1,
+      "created_at": "2026-12-07T03:52:02.028Z",
+      "updated_at": "2026-12-07T03:52:02.028Z",
+      "passenger_tariffs": {
+        "Ekonomi": {
+          "dewasa": 340000,
+          "anak": 260000,
+          "bayi": 35000
+        },
+        "Ekonomi Duduk": {
+          "dewasa": 340000,
+          "anak": 260000,
+          "bayi": 35000
+        },
+        "Ekonomi Tidur": {
+          "dewasa": 350000,
+          "anak": 265000,
+          "bayi": 35000
+        },
+        "Kelas 3 / Cabin": {
+          "dewasa": 410000,
+          "anak": 310000,
+          "bayi": 45000
+        },
+        "Kelas 3 (Sea View)": {
+          "dewasa": 425000,
+          "anak": 325000,
+          "bayi": 45000
+        },
+        "Kelas 2": {
+          "dewasa": 480000,
+          "anak": 365000,
+          "bayi": 55000
+        },
+        "Kelas 2 (Sea View)": {
+          "dewasa": 495000,
+          "anak": 375000,
+          "bayi": 55000
+        },
+        "Kelas 1": {
+          "dewasa": 515000,
+          "anak": 390000,
+          "bayi": 55000
+        },
+        "VIP": {
+          "dewasa": 660000,
+          "anak": 660000,
+          "bayi": 660000
+        }
+      },
+      "vehicle_tariffs": [
+        {
+          "golongan": "II.A",
+          "label": "Sepeda Motor (Di Bawah 250cc)",
+          "price_kosong": 362000,
+          "price_isi": null
+        },
+        {
+          "golongan": "II.B",
+          "label": "Sepeda Motor (Diatas 250cc)",
+          "price_kosong": 874000,
+          "price_isi": null
+        },
+        {
+          "golongan": "III.A",
+          "label": "Kendaraan Mobil (0 s/d 2.000cc)",
+          "price_kosong": 2352000,
+          "price_isi": 2961000
+        },
+        {
+          "golongan": "III.B",
+          "label": "Kendaraan Mobil (2.000cc Ke Atas)",
+          "price_kosong": 3021000,
+          "price_isi": 3630000
+        },
+        {
+          "golongan": "IV.A",
+          "label": "Kendaraan Mobil ELF / Hiace",
+          "price_kosong": 4405000,
+          "price_isi": 5784000
+        },
+        {
+          "golongan": "IV.B",
+          "label": "Truk / Bus Sedang Bak Besi/Kayu",
+          "price_kosong": 4612000,
+          "price_isi": 6007000
+        },
+        {
+          "golongan": "IV.C",
+          "label": "Truk / Bus Sedang (Lebih Dari 7 m)",
+          "price_kosong": 5952000,
+          "price_isi": 7626000
+        },
+        {
+          "golongan": "V.B",
+          "label": "Truk / Bus Besar Bak Besi/Kayu",
+          "price_kosong": 6422000,
+          "price_isi": 8376000
+        },
+        {
+          "golongan": "V.C",
+          "label": "Truk / Bus Besar (Lebih Dari 10 m)",
+          "price_kosong": 7590000,
+          "price_isi": 10269000
+        },
+        {
+          "golongan": "VI.B",
+          "label": "Tronton Bak Besi/Kayu (Roda 10)",
+          "price_kosong": 7965000,
+          "price_isi": 11035000
+        },
+        {
+          "golongan": "VI.C",
+          "label": "Tronton Trailer / Crane (Roda 10)",
+          "price_kosong": 13156000,
+          "price_isi": 17835000
+        },
+        {
+          "golongan": "VII",
+          "label": "Alat Berat",
+          "price_kosong": null,
+          "price_isi": null,
+          "is_nego": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "origin_port": "Pantoloan/Palu",
+      "destination_port": "Tarakan",
+      "ship_name": "KM Bukit Siguntang",
+      "operator_name": "PELNI / Mitra Reseller",
+      "departure_date": "2026-12-12",
+      "departure_time": "19:00",
+      "arrival_estimate": "22 Jam (Tiba 17:00 WITA)",
+      "price_ekonomi": 385000,
+      "price_bisnis": 520000,
+      "price_vip": 710000,
+      "route_discount_amount": 25000,
+      "route_discount_label": "Hemat Rute Kalimantan Utara",
+      "seats_available": 72,
+      "source_provider": "darmawisata_monitor",
+      "is_active": 1,
+      "created_at": "2026-12-07T03:52:02.028Z",
+      "updated_at": "2026-12-07T03:52:02.028Z",
+      "passenger_tariffs": {
+        "Ekonomi": {
+          "dewasa": 385000,
+          "anak": 295000,
+          "bayi": 40000
+        },
+        "Ekonomi Duduk": {
+          "dewasa": 385000,
+          "anak": 295000,
+          "bayi": 40000
+        },
+        "Ekonomi Tidur": {
+          "dewasa": 395000,
+          "anak": 300000,
+          "bayi": 40000
+        },
+        "Kelas 3 / Cabin": {
+          "dewasa": 460000,
+          "anak": 350000,
+          "bayi": 50000
+        },
+        "Kelas 3 (Sea View)": {
+          "dewasa": 475000,
+          "anak": 360000,
+          "bayi": 50000
+        },
+        "Kelas 2": {
+          "dewasa": 520000,
+          "anak": 395000,
+          "bayi": 55000
+        },
+        "Kelas 2 (Sea View)": {
+          "dewasa": 535000,
+          "anak": 405000,
+          "bayi": 55000
+        },
+        "Kelas 1": {
+          "dewasa": 555000,
+          "anak": 420000,
+          "bayi": 60000
+        },
+        "VIP": {
+          "dewasa": 710000,
+          "anak": 710000,
+          "bayi": 710000
+        }
+      },
+      "vehicle_tariffs": [
+        {
+          "golongan": "II.A",
+          "label": "Sepeda Motor (Di Bawah 250cc)",
+          "price_kosong": 409000,
+          "price_isi": null
+        },
+        {
+          "golongan": "II.B",
+          "label": "Sepeda Motor (Diatas 250cc)",
+          "price_kosong": 990000,
+          "price_isi": null
+        },
+        {
+          "golongan": "III.A",
+          "label": "Kendaraan Mobil (0 s/d 2.000cc)",
+          "price_kosong": 2663000,
+          "price_isi": 3352000
+        },
+        {
+          "golongan": "III.B",
+          "label": "Kendaraan Mobil (2.000cc Ke Atas)",
+          "price_kosong": 3421000,
+          "price_isi": 4111000
+        },
+        {
+          "golongan": "IV.A",
+          "label": "Kendaraan Mobil ELF / Hiace",
+          "price_kosong": 4988000,
+          "price_isi": 6550000
+        },
+        {
+          "golongan": "IV.B",
+          "label": "Truk / Bus Sedang Bak Besi/Kayu",
+          "price_kosong": 5222000,
+          "price_isi": 6802000
+        },
+        {
+          "golongan": "IV.C",
+          "label": "Truk / Bus Sedang (Lebih Dari 7 m)",
+          "price_kosong": 6739000,
+          "price_isi": 8635000
+        },
+        {
+          "golongan": "V.B",
+          "label": "Truk / Bus Besar Bak Besi/Kayu",
+          "price_kosong": 7272000,
+          "price_isi": 9485000
+        },
+        {
+          "golongan": "V.C",
+          "label": "Truk / Bus Besar (Lebih Dari 10 m)",
+          "price_kosong": 8594000,
+          "price_isi": 11628000
+        },
+        {
+          "golongan": "VI.B",
+          "label": "Tronton Bak Besi/Kayu (Roda 10)",
+          "price_kosong": 9019000,
+          "price_isi": 12496000
+        },
+        {
+          "golongan": "VI.C",
+          "label": "Tronton Trailer / Crane (Roda 10)",
+          "price_kosong": 14898000,
+          "price_isi": 20196000
+        },
+        {
+          "golongan": "VII",
+          "label": "Alat Berat",
+          "price_kosong": null,
+          "price_isi": null,
+          "is_nego": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "origin_port": "Wani",
+      "destination_port": "Tolitoli",
+      "ship_name": "KM Sabuk Nusantara 89",
+      "operator_name": "Perintis Bahari Sulteng",
+      "departure_date": "2026-12-08",
+      "departure_time": "08:30",
+      "arrival_estimate": "10 Jam (Tiba 18:30 WITA)",
+      "price_ekonomi": 165000,
+      "price_bisnis": 240000,
+      "price_vip": 340000,
+      "route_discount_amount": 10000,
+      "route_discount_label": "Subsidi Jalur Pesisir Sulteng",
+      "seats_available": 130,
+      "source_provider": "manual",
+      "is_active": 1,
+      "created_at": "2026-12-07T03:52:02.028Z",
+      "updated_at": "2026-12-07T03:52:02.028Z",
+      "passenger_tariffs": {
+        "Ekonomi": {
+          "dewasa": 165000,
+          "anak": 125000,
+          "bayi": 20000
+        },
+        "Ekonomi Duduk": {
+          "dewasa": 165000,
+          "anak": 125000,
+          "bayi": 20000
+        },
+        "Ekonomi Tidur": {
+          "dewasa": 175000,
+          "anak": 135000,
+          "bayi": 20000
+        },
+        "Kelas 3 / Cabin": {
+          "dewasa": 200000,
+          "anak": 150000,
+          "bayi": 20000
+        },
+        "Kelas 3 (Sea View)": {
+          "dewasa": 215000,
+          "anak": 165000,
+          "bayi": 20000
+        },
+        "Kelas 2": {
+          "dewasa": 240000,
+          "anak": 180000,
+          "bayi": 25000
+        },
+        "Kelas 2 (Sea View)": {
+          "dewasa": 255000,
+          "anak": 195000,
+          "bayi": 25000
+        },
+        "Kelas 1": {
+          "dewasa": 255000,
+          "anak": 195000,
+          "bayi": 30000
+        },
+        "VIP": {
+          "dewasa": 340000,
+          "anak": 340000,
+          "bayi": 340000
+        }
+      },
+      "vehicle_tariffs": [
+        {
+          "golongan": "II.A",
+          "label": "Sepeda Motor (Di Bawah 250cc)",
+          "price_kosong": 175000,
+          "price_isi": null
+        },
+        {
+          "golongan": "II.B",
+          "label": "Sepeda Motor (Diatas 250cc)",
+          "price_kosong": 424000,
+          "price_isi": null
+        },
+        {
+          "golongan": "III.A",
+          "label": "Kendaraan Mobil (0 s/d 2.000cc)",
+          "price_kosong": 1141000,
+          "price_isi": 1437000
+        },
+        {
+          "golongan": "III.B",
+          "label": "Kendaraan Mobil (2.000cc Ke Atas)",
+          "price_kosong": 1466000,
+          "price_isi": 1762000
+        },
+        {
+          "golongan": "IV.A",
+          "label": "Kendaraan Mobil ELF / Hiace",
+          "price_kosong": 2138000,
+          "price_isi": 2807000
+        },
+        {
+          "golongan": "IV.B",
+          "label": "Truk / Bus Sedang Bak Besi/Kayu",
+          "price_kosong": 2238000,
+          "price_isi": 2915000
+        },
+        {
+          "golongan": "IV.C",
+          "label": "Truk / Bus Sedang (Lebih Dari 7 m)",
+          "price_kosong": 2888000,
+          "price_isi": 3701000
+        },
+        {
+          "golongan": "V.B",
+          "label": "Truk / Bus Besar Bak Besi/Kayu",
+          "price_kosong": 3117000,
+          "price_isi": 4065000
+        },
+        {
+          "golongan": "V.C",
+          "label": "Truk / Bus Besar (Lebih Dari 10 m)",
+          "price_kosong": 3683000,
+          "price_isi": 4983000
+        },
+        {
+          "golongan": "VI.B",
+          "label": "Tronton Bak Besi/Kayu (Roda 10)",
+          "price_kosong": 3865000,
+          "price_isi": 5355000
+        },
+        {
+          "golongan": "VI.C",
+          "label": "Tronton Trailer / Crane (Roda 10)",
+          "price_kosong": 6385000,
+          "price_isi": 8655000
+        },
+        {
+          "golongan": "VII",
+          "label": "Alat Berat",
+          "price_kosong": null,
+          "price_isi": null,
+          "is_nego": true
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "origin_port": "Donggala",
+      "destination_port": "Parepare",
+      "ship_name": "KM Dharma Ferry VII",
+      "operator_name": "PT Dharma Lautan Utama",
+      "departure_date": "2026-12-13",
+      "departure_time": "13:00",
+      "arrival_estimate": "21 Jam (Tiba 10:00 WITA)",
+      "price_ekonomi": 330000,
+      "price_bisnis": 465000,
+      "price_vip": 640000,
+      "route_discount_amount": 15000,
+      "route_discount_label": "Diskon Rute Sulawesi Selatan",
+      "seats_available": 90,
+      "source_provider": "dlu_monitor",
+      "is_active": 1,
+      "created_at": "2026-12-07T03:52:02.028Z",
+      "updated_at": "2026-12-07T03:52:02.028Z",
+      "passenger_tariffs": {
+        "Ekonomi": {
+          "dewasa": 330000,
+          "anak": 250000,
+          "bayi": 35000
+        },
+        "Ekonomi Duduk": {
+          "dewasa": 330000,
+          "anak": 250000,
+          "bayi": 35000
+        },
+        "Ekonomi Tidur": {
+          "dewasa": 340000,
+          "anak": 260000,
+          "bayi": 35000
+        },
+        "Kelas 3 / Cabin": {
+          "dewasa": 395000,
+          "anak": 300000,
+          "bayi": 45000
+        },
+        "Kelas 3 (Sea View)": {
+          "dewasa": 410000,
+          "anak": 310000,
+          "bayi": 45000
+        },
+        "Kelas 2": {
+          "dewasa": 465000,
+          "anak": 355000,
+          "bayi": 50000
+        },
+        "Kelas 2 (Sea View)": {
+          "dewasa": 480000,
+          "anak": 365000,
+          "bayi": 50000
+        },
+        "Kelas 1": {
+          "dewasa": 500000,
+          "anak": 380000,
+          "bayi": 55000
+        },
+        "VIP": {
+          "dewasa": 640000,
+          "anak": 640000,
+          "bayi": 640000
+        }
+      },
+      "vehicle_tariffs": [
+        {
+          "golongan": "II.A",
+          "label": "Sepeda Motor (Di Bawah 250cc)",
+          "price_kosong": 351000,
+          "price_isi": null
+        },
+        {
+          "golongan": "II.B",
+          "label": "Sepeda Motor (Diatas 250cc)",
+          "price_kosong": 848000,
+          "price_isi": null
+        },
+        {
+          "golongan": "III.A",
+          "label": "Kendaraan Mobil (0 s/d 2.000cc)",
+          "price_kosong": 2282000,
+          "price_isi": 2873000
+        },
+        {
+          "golongan": "III.B",
+          "label": "Kendaraan Mobil (2.000cc Ke Atas)",
+          "price_kosong": 2933000,
+          "price_isi": 3524000
+        },
+        {
+          "golongan": "IV.A",
+          "label": "Kendaraan Mobil ELF / Hiace",
+          "price_kosong": 4275000,
+          "price_isi": 5614000
+        },
+        {
+          "golongan": "IV.B",
+          "label": "Truk / Bus Sedang Bak Besi/Kayu",
+          "price_kosong": 4476000,
+          "price_isi": 5831000
+        },
+        {
+          "golongan": "IV.C",
+          "label": "Truk / Bus Sedang (Lebih Dari 7 m)",
+          "price_kosong": 5776000,
+          "price_isi": 7402000
+        },
+        {
+          "golongan": "V.B",
+          "label": "Truk / Bus Besar Bak Besi/Kayu",
+          "price_kosong": 6234000,
+          "price_isi": 8130000
+        },
+        {
+          "golongan": "V.C",
+          "label": "Truk / Bus Besar (Lebih Dari 10 m)",
+          "price_kosong": 7366000,
+          "price_isi": 9967000
+        },
+        {
+          "golongan": "VI.B",
+          "label": "Tronton Bak Besi/Kayu (Roda 10)",
+          "price_kosong": 7731000,
+          "price_isi": 10711000
+        },
+        {
+          "golongan": "VI.C",
+          "label": "Tronton Trailer / Crane (Roda 10)",
+          "price_kosong": 12770000,
+          "price_isi": 17311000
+        },
+        {
+          "golongan": "VII",
+          "label": "Alat Berat",
+          "price_kosong": null,
+          "price_isi": null,
+          "is_nego": true
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "origin_port": "Pantoloan/Palu",
+      "destination_port": "Samarinda",
+      "ship_name": "KM Dharma Kencana III",
+      "operator_name": "PT Dharma Lautan Utama",
+      "departure_date": "2026-12-14",
+      "departure_time": "15:30",
+      "arrival_estimate": "18 Jam (Tiba 09:30 WITA)",
+      "price_ekonomi": 335000,
+      "price_bisnis": 470000,
+      "price_vip": 650000,
+      "route_discount_amount": 20000,
+      "route_discount_label": "Tarif Hemat Pantoloan-Samarinda",
+      "seats_available": 88,
+      "source_provider": "dlu_monitor",
+      "is_active": 1,
+      "created_at": "2026-12-07T03:52:02.028Z",
+      "updated_at": "2026-12-07T03:52:02.028Z",
+      "passenger_tariffs": {
+        "Ekonomi": {
+          "dewasa": 335000,
+          "anak": 255000,
+          "bayi": 35000
+        },
+        "Ekonomi Duduk": {
+          "dewasa": 335000,
+          "anak": 255000,
+          "bayi": 35000
+        },
+        "Ekonomi Tidur": {
+          "dewasa": 345000,
+          "anak": 260000,
+          "bayi": 35000
+        },
+        "Kelas 3 / Cabin": {
+          "dewasa": 400000,
+          "anak": 305000,
+          "bayi": 45000
+        },
+        "Kelas 3 (Sea View)": {
+          "dewasa": 415000,
+          "anak": 315000,
+          "bayi": 45000
+        },
+        "Kelas 2": {
+          "dewasa": 470000,
+          "anak": 355000,
+          "bayi": 50000
+        },
+        "Kelas 2 (Sea View)": {
+          "dewasa": 485000,
+          "anak": 370000,
+          "bayi": 50000
+        },
+        "Kelas 1": {
+          "dewasa": 505000,
+          "anak": 385000,
+          "bayi": 55000
+        },
+        "VIP": {
+          "dewasa": 650000,
+          "anak": 650000,
+          "bayi": 650000
+        }
+      },
+      "vehicle_tariffs": [
+        {
+          "golongan": "II.A",
+          "label": "Sepeda Motor (Di Bawah 250cc)",
+          "price_kosong": 356000,
+          "price_isi": null
+        },
+        {
+          "golongan": "II.B",
+          "label": "Sepeda Motor (Diatas 250cc)",
+          "price_kosong": 861000,
+          "price_isi": null
+        },
+        {
+          "golongan": "III.A",
+          "label": "Kendaraan Mobil (0 s/d 2.000cc)",
+          "price_kosong": 2317000,
+          "price_isi": 2917000
+        },
+        {
+          "golongan": "III.B",
+          "label": "Kendaraan Mobil (2.000cc Ke Atas)",
+          "price_kosong": 2977000,
+          "price_isi": 3577000
+        },
+        {
+          "golongan": "IV.A",
+          "label": "Kendaraan Mobil ELF / Hiace",
+          "price_kosong": 4340000,
+          "price_isi": 5699000
+        },
+        {
+          "golongan": "IV.B",
+          "label": "Truk / Bus Sedang Bak Besi/Kayu",
+          "price_kosong": 4544000,
+          "price_isi": 5919000
+        },
+        {
+          "golongan": "IV.C",
+          "label": "Truk / Bus Sedang (Lebih Dari 7 m)",
+          "price_kosong": 5864000,
+          "price_isi": 7514000
+        },
+        {
+          "golongan": "V.B",
+          "label": "Truk / Bus Besar Bak Besi/Kayu",
+          "price_kosong": 6328000,
+          "price_isi": 8253000
+        },
+        {
+          "golongan": "V.C",
+          "label": "Truk / Bus Besar (Lebih Dari 10 m)",
+          "price_kosong": 7478000,
+          "price_isi": 10118000
+        },
+        {
+          "golongan": "VI.B",
+          "label": "Tronton Bak Besi/Kayu (Roda 10)",
+          "price_kosong": 7848000,
+          "price_isi": 10873000
+        },
+        {
+          "golongan": "VI.C",
+          "label": "Tronton Trailer / Crane (Roda 10)",
+          "price_kosong": 12963000,
+          "price_isi": 17573000
+        },
+        {
+          "golongan": "VII",
+          "label": "Alat Berat",
+          "price_kosong": null,
+          "price_isi": null,
+          "is_nego": true
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "origin_port": "Wani",
+      "destination_port": "Balikpapan",
+      "ship_name": "KM Bahari Express 02",
+      "operator_name": "Mitra Penyeberangan Sulteng",
+      "departure_date": "2026-12-10",
+      "departure_time": "10:00",
+      "arrival_estimate": "17 Jam (Tiba 03:00 WITA)",
+      "price_ekonomi": 310000,
+      "price_bisnis": 435000,
+      "price_vip": 600000,
+      "route_discount_amount": 15000,
+      "route_discount_label": "Potongan Langsung Pelabuhan Wani",
+      "seats_available": 64,
+      "source_provider": "manual",
+      "is_active": 1,
+      "created_at": "2026-12-07T03:52:02.028Z",
+      "updated_at": "2026-12-07T03:52:02.028Z",
+      "passenger_tariffs": {
+        "Ekonomi": {
+          "dewasa": 310000,
+          "anak": 235000,
+          "bayi": 35000
+        },
+        "Ekonomi Duduk": {
+          "dewasa": 310000,
+          "anak": 235000,
+          "bayi": 35000
+        },
+        "Ekonomi Tidur": {
+          "dewasa": 320000,
+          "anak": 245000,
+          "bayi": 35000
+        },
+        "Kelas 3 / Cabin": {
+          "dewasa": 370000,
+          "anak": 280000,
+          "bayi": 40000
+        },
+        "Kelas 3 (Sea View)": {
+          "dewasa": 385000,
+          "anak": 295000,
+          "bayi": 40000
+        },
+        "Kelas 2": {
+          "dewasa": 435000,
+          "anak": 330000,
+          "bayi": 50000
+        },
+        "Kelas 2 (Sea View)": {
+          "dewasa": 450000,
+          "anak": 340000,
+          "bayi": 50000
+        },
+        "Kelas 1": {
+          "dewasa": 465000,
+          "anak": 355000,
+          "bayi": 50000
+        },
+        "VIP": {
+          "dewasa": 600000,
+          "anak": 600000,
+          "bayi": 600000
+        }
+      },
+      "vehicle_tariffs": [
+        {
+          "golongan": "II.A",
+          "label": "Sepeda Motor (Di Bawah 250cc)",
+          "price_kosong": 330000,
+          "price_isi": null
+        },
+        {
+          "golongan": "II.B",
+          "label": "Sepeda Motor (Diatas 250cc)",
+          "price_kosong": 797000,
+          "price_isi": null
+        },
+        {
+          "golongan": "III.A",
+          "label": "Kendaraan Mobil (0 s/d 2.000cc)",
+          "price_kosong": 2144000,
+          "price_isi": 2699000
+        },
+        {
+          "golongan": "III.B",
+          "label": "Kendaraan Mobil (2.000cc Ke Atas)",
+          "price_kosong": 2755000,
+          "price_isi": 3310000
+        },
+        {
+          "golongan": "IV.A",
+          "label": "Kendaraan Mobil ELF / Hiace",
+          "price_kosong": 4016000,
+          "price_isi": 5274000
+        },
+        {
+          "golongan": "IV.B",
+          "label": "Truk / Bus Sedang Bak Besi/Kayu",
+          "price_kosong": 4205000,
+          "price_isi": 5477000
+        },
+        {
+          "golongan": "IV.C",
+          "label": "Truk / Bus Sedang (Lebih Dari 7 m)",
+          "price_kosong": 5426000,
+          "price_isi": 6953000
+        },
+        {
+          "golongan": "V.B",
+          "label": "Truk / Bus Besar Bak Besi/Kayu",
+          "price_kosong": 5856000,
+          "price_isi": 7637000
+        },
+        {
+          "golongan": "V.C",
+          "label": "Truk / Bus Besar (Lebih Dari 10 m)",
+          "price_kosong": 6920000,
+          "price_isi": 9363000
+        },
+        {
+          "golongan": "VI.B",
+          "label": "Tronton Bak Besi/Kayu (Roda 10)",
+          "price_kosong": 7262000,
+          "price_isi": 10062000
+        },
+        {
+          "golongan": "VI.C",
+          "label": "Tronton Trailer / Crane (Roda 10)",
+          "price_kosong": 11996000,
+          "price_isi": 16262000
+        },
+        {
+          "golongan": "VII",
+          "label": "Alat Berat",
+          "price_kosong": null,
+          "price_isi": null,
+          "is_nego": true
+        }
+      ]
+    }
+  ],
+  "bookings": [
+    {
+      "id": 1,
+      "booking_code": "DBE-2612-001",
+      "route_id": 1,
+      "origin_port": "Donggala",
+      "destination_port": "Balikpapan",
+      "ship_name": "KM Dharma Kencana V",
+      "departure_date": "2026-12-09",
+      "departure_time": "14:00",
+      "ticket_class": "Bisnis",
+      "passenger_count": 2,
+      "passenger_name": "Rahmat Hidayat",
+      "passenger_identity_no": "7203081504910002",
+      "passenger_whatsapp": "085241008812",
+      "passenger_email": "rahmat.hidayat@example.id",
+      "passenger_notes": "Kabin berdekatan",
+      "unit_price": 445000,
+      "route_discount_per_pax": 25000,
+      "subtotal_amount": 890000,
+      "total_discount": 50000,
+      "total_amount": 840000,
+      "paid_amount": 840000,
+      "payment_method": "QRIS DANA",
+      "payment_reference": "DANA-QR-992014",
+      "payment_status": "paid",
+      "paid_at": "2026-12-07T03:52:02.028Z",
+      "confirmation_wa_sent": 1,
+      "confirmation_email_sent": 1,
+      "confirmation_log": "Konfirmasi pemesanan terkirim ke WhatsApp 085241008812 & email.",
+      "reseller_status": "pending_reseller",
+      "reseller_booking_code": null,
+      "seat_cabin_number": null,
+      "eticket_file_path": null,
+      "eticket_original_name": null,
+      "eticket_uploaded_at": null,
+      "created_at": "2026-12-07T03:52:02.028Z",
+      "updated_at": "2026-12-07T03:52:02.028Z",
+      "dewasa_count": 2,
+      "anak_count": 0,
+      "bayi_count": 0,
+      "vehicle_golongan": null,
+      "vehicle_label": null,
+      "vehicle_load_type": null,
+      "vehicle_plate_number": null,
+      "vehicle_price": 0,
+      "vehicle_is_nego": 0
+    },
+    {
+      "id": 2,
+      "booking_code": "DBE-2612-002",
+      "route_id": 2,
+      "origin_port": "Pantoloan/Palu",
+      "destination_port": "Balikpapan",
+      "ship_name": "KM Lambelu",
+      "departure_date": "2026-12-10",
+      "departure_time": "16:30",
+      "ticket_class": "Ekonomi",
+      "passenger_count": 1,
+      "passenger_name": "Siti Nurhaliza",
+      "passenger_identity_no": "7271025208950004",
+      "passenger_whatsapp": "081341229900",
+      "passenger_email": "siti.nurhaliza@example.id",
+      "passenger_notes": null,
+      "unit_price": 295000,
+      "route_discount_per_pax": 20000,
+      "subtotal_amount": 295000,
+      "total_discount": 20000,
+      "total_amount": 275000,
+      "paid_amount": 0,
+      "payment_method": "QRIS DANA",
+      "payment_reference": null,
+      "payment_status": "unpaid",
+      "paid_at": null,
+      "confirmation_wa_sent": 0,
+      "confirmation_email_sent": 0,
+      "confirmation_log": null,
+      "reseller_status": "pending_reseller",
+      "reseller_booking_code": null,
+      "seat_cabin_number": null,
+      "eticket_file_path": null,
+      "eticket_original_name": null,
+      "eticket_uploaded_at": null,
+      "created_at": "2026-12-07T03:52:02.028Z",
+      "updated_at": "2026-12-07T03:52:02.028Z",
+      "dewasa_count": 1,
+      "anak_count": 0,
+      "bayi_count": 0,
+      "vehicle_golongan": null,
+      "vehicle_label": null,
+      "vehicle_load_type": null,
+      "vehicle_plate_number": null,
+      "vehicle_price": 0,
+      "vehicle_is_nego": 0
+    }
+  ],
+  "cash_ledger": [
+    {
+      "id": 1,
+      "entry_date": "2026-12-07",
+      "entry_type": "income",
+      "category": "Penjualan Tiket",
+      "description": "Pembayaran QRIS DANA Tiket DBE-2612-001 (Donggala - Balikpapan, 2 pax Bisnis)",
+      "amount": 840000,
+      "related_booking_code": "DBE-2612-001",
+      "payment_channel": "QRIS DANA",
+      "created_by": "Sistem Otomatis",
+      "created_at": "2026-12-07T03:52:02.028Z"
+    },
+    {
+      "id": 2,
+      "entry_date": "2026-12-07",
+      "entry_type": "expense",
+      "category": "Setor Reseller Tiket",
+      "description": "Deposit saldo tiket mitra reseller DLU/PELNI",
+      "amount": 560000,
+      "related_booking_code": "DBE-2612-001",
+      "payment_channel": "Transfer DANA",
+      "created_by": "Mohamad Rinaldi",
+      "created_at": "2026-12-07T03:52:02.028Z"
+    }
+  ],
+  "sync_logs": [
+    {
+      "source_name": "Blog Darmawisata Indonesia",
+      "source_url": "https://blog.darmawisataindonesia.co.id/",
+      "status": "fallback",
+      "parsed_count": 8,
+      "summary_message": "Menggunakan cache jadwal & tarif lokal (8 rute aktif) saat sumber eksternal tidak dapat dijangkau.",
+      "id": 3,
+      "synced_at": "2026-12-07T04:03:42.729Z"
+    },
+    {
+      "source_name": "PT Dharma Lautan Utama (dlu.co.id)",
+      "source_url": "https://dlu.co.id/",
+      "status": "fallback",
+      "parsed_count": 8,
+      "summary_message": "Sumber merespons HTTP 403; mempertahankan 8 jadwal terverifikasi lokal.",
+      "id": 2,
+      "synced_at": "2026-12-07T04:03:36.225Z"
+    },
+    {
+      "id": 1,
+      "source_name": "DLU & Darmawisata Monitor",
+      "source_url": "https://dlu.co.id/",
+      "status": "fallback",
+      "parsed_count": 8,
+      "summary_message": "Jadwal aktif Donggala, Pantoloan/Palu, dan Wani siap melayani pemesanan.",
+      "synced_at": "2026-12-07T03:52:02.028Z"
+    }
+  ],
+  "counters": {
+    "routes": 9,
+    "bookings": 2,
+    "cash_ledger": 2,
+    "sync_logs": 3
+  }
+}
