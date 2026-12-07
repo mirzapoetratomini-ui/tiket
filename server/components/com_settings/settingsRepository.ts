@@ -36,6 +36,13 @@ export type UpdateSettingsInput = Partial<
     | 'qris_payload_string'
     | 'qris_image_url'
     | 'promo_banner_text'
+    | 'hero_title'
+    | 'hero_description'
+    | 'owner_photo_url'
+    | 'owner_role'
+    | 'owner_bio'
+    | 'footer_address'
+    | 'footer_note'
   >
 >;
 
@@ -65,7 +72,14 @@ export async function updateAdminAppSettings(
         qris_dana_number = ?,
         qris_payload_string = ?,
         qris_image_url = ?,
-        promo_banner_text = ?
+        promo_banner_text = ?,
+        hero_title = ?,
+        hero_description = ?,
+        owner_photo_url = ?,
+        owner_role = ?,
+        owner_bio = ?,
+        footer_address = ?,
+        footer_note = ?
       WHERE id = 1`,
       [
         next.app_name,
@@ -81,6 +95,13 @@ export async function updateAdminAppSettings(
         next.qris_payload_string,
         next.qris_image_url,
         next.promo_banner_text,
+        next.hero_title,
+        next.hero_description,
+        next.owner_photo_url,
+        next.owner_role,
+        next.owner_bio,
+        next.footer_address,
+        next.footer_note,
       ]
     );
     return getPublicAppSettings();

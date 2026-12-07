@@ -31,9 +31,14 @@ export function buildBookingConfirmationPayload(
     ? `Kendaraan: Gol. ${booking.vehicle_golongan} - ${booking.vehicle_label} (${booking.vehicle_load_type || 'Kosong'}${booking.vehicle_plate_number ? `, Nopol ${booking.vehicle_plate_number}` : ''})`
     : null;
 
+  const methodText = booking.payment_method || 'QRIS DANA';
+  const proofLine = booking.payment_proof_name
+    ? `Bukti Bayar: ${booking.payment_proof_name} (terlampir di sistem)`
+    : null;
+
   const whatsappMessage = [
     `*KONFIRMASI PEMESANAN - ${settings.app_name}*`,
-    `Halo ${booking.passenger_name}, pembayaran QRIS DANA Anda telah terverifikasi.`,
+    `Halo ${booking.passenger_name}, pembayaran (${methodText}) Anda telah tercatat dengan bukti bayar.`,
     ``,
     `Kode Pemesanan: *${booking.booking_code}*`,
     `Rute: ${booking.origin_port} -> ${booking.destination_port}`,
@@ -43,6 +48,8 @@ export function buildBookingConfirmationPayload(
       ? `Penumpang: ${booking.ticket_class} (${paxBreakdown || `${booking.passenger_count} orang`})`
       : 'Penumpang: Tidak ada (Tiket Kendaraan)',
     ...(vehicleLine ? [vehicleLine] : []),
+    `Metode Bayar: ${methodText}`,
+    ...(proofLine ? [proofLine] : []),
     `Total Terbayar: Rp ${formattedTotal}`,
     ``,
     `Status E-Tiket: *Menunggu penerbitan resmi dari aplikasi reseller*.`,
@@ -57,12 +64,14 @@ export function buildBookingConfirmationPayload(
   const emailBody = [
     `Yth. ${booking.passenger_name},`,
     ``,
-    `Pembayaran QRIS DANA Anda untuk pemesanan ${booking.booking_code} telah kami verifikasi dan dicatat.`,
+    `Pembayaran (${methodText}) Anda untuk pemesanan ${booking.booking_code} telah kami terima dan dicatat.`,
     `Detail Perjalanan:`,
     `- Rute: ${booking.origin_port} -> ${booking.destination_port}`,
     `- Kapal: ${booking.ship_name}`,
     `- Jadwal Berangkat: ${booking.departure_date} ${booking.departure_time} WITA`,
-    `- Penumpang: ${booking.ticket_class} (${paxBreakdown || `${booking.passenger_count} orang`})`,
+    booking.passenger_count > 0
+      ? `- Penumpang: ${booking.ticket_class} (${paxBreakdown || `${booking.passenger_count} orang`})`
+      : `- Penumpang: Tidak ada (Khusus Tiket Kendaraan)`,
     ...(vehicleLine ? [`- ${vehicleLine}`] : []),
     `- Total Pembayaran: Rp ${formattedTotal}`,
     ``,

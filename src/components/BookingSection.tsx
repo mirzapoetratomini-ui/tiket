@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   Car,
   CheckCircle2,
@@ -10,11 +10,16 @@ import {
   Plus,
   QrCode,
   ShieldAlert,
+  Smartphone,
+  Upload,
+  Users,
+  X,
 } from 'lucide-react';
 import {
   AppSettings,
   Booking,
   BookingConfirmation,
+  BookingSelectionRequest,
   PASSENGER_CLASSES,
   RouteSchedule,
   TicketClass,
@@ -26,6 +31,7 @@ interface BookingSectionProps {
   schedules: RouteSchedule[];
   qrisQrDataUrl: string;
   selectedRouteId: number | null;
+  selectionRequest?: BookingSelectionRequest | null;
   onSelectRouteId: (id: number) => void;
   onGoToChecker: (bookingCode: string, whatsapp: string) => void;
 }
@@ -35,17 +41,20 @@ export function BookingSection({
   schedules,
   qrisQrDataUrl,
   selectedRouteId,
+  selectionRequest,
   onSelectRouteId,
   onGoToChecker,
 }: BookingSectionProps) {
   const [originFilter, setOriginFilter] = useState<string>('Semua');
+  const [bookingMode, setBookingMode] = useState<'passenger' | 'vehicle' | 'both'>('passenger');
+  const [showOfficialPoster, setShowOfficialPoster] = useState<boolean>(false);
   const [ticketClass, setTicketClass] = useState<TicketClass>('Ekonomi');
   const [dewasaCount, setDewasaCount] = useState<number>(1);
   const [anakCount, setAnakCount] = useState<number>(0);
   const [bayiCount, setBayiCount] = useState<number>(0);
 
   const [includeVehicle, setIncludeVehicle] = useState<boolean>(false);
-  const [vehicleGolongan, setVehicleGolongan] = useState<string>('III.A');
+  const [vehicleGolongan, setVehicleGolongan] = useState<string>('II.A');
   const [vehicleLoadType, setVehicleLoadType] = useState<'Kosong' | 'Isi'>('Kosong');
   const [vehiclePlateNumber, setVehiclePlateNumber] = useState<string>('');
 
@@ -62,8 +71,22 @@ export function BookingSection({
 
   const [activeBooking, setActiveBooking] = useState<Booking | null>(null);
   const [checkoutQrUrl, setCheckoutQrUrl] = useState<string>(qrisQrDataUrl);
+  const [paymentChannel, setPaymentChannel] = useState<'QRIS DANA' | 'Transfer Nomor DANA'>(
+    'QRIS DANA'
+  );
   const [paymentRefInput, setPaymentRefInput] = useState('');
+  const [paymentProofFile, setPaymentProofFile] = useState<File | null>(null);
+  const [paymentProofPreviewUrl, setPaymentProofPreviewUrl] = useState<string | null>(null);
+  const [copiedDanaNumber, setCopiedDanaNumber] = useState(false);
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (paymentProofPreviewUrl) {
+        URL.revokeObjectURL(paymentProofPreviewUrl);
+      }
+    };
+  }, [paymentProofPreviewUrl]);
 
   const origins = useMemo(() => {
     const list = Array.from(new Set(schedules.map((s) => s.origin_port)));
@@ -85,6 +108,40 @@ export function BookingSection({
       onSelectRouteId(selectedRoute.id);
     }
   }, [selectedRoute, selectedRouteId, onSelectRouteId]);
+
+  useEffect(() => {
+    if (!selectionRequest) return;
+    setActiveBooking(null);
+    setConfirmation(null);
+    setErrorMsg(null);
+    setOriginFilter('Semua');
+
+    if (selectionRequest.ticketClass) {
+      setTicketClass(selectionRequest.ticketClass);
+    }
+    if (selectionRequest.vehicleGolongan) {
+      setVehicleGolongan(selectionRequest.vehicleGolongan);
+    }
+    if (selectionRequest.vehicleLoadType) {
+      setVehicleLoadType(selectionRequest.vehicleLoadType);
+    }
+
+    if (selectionRequest.bookingMode === 'vehicle') {
+      setBookingMode('vehicle');
+      setIncludeVehicle(true);
+      setDewasaCount(0);
+      setAnakCount(0);
+      setBayiCount(0);
+    } else if (selectionRequest.bookingMode === 'both') {
+      setBookingMode('both');
+      setIncludeVehicle(true);
+      setDewasaCount((c) => (c === 0 ? 1 : c));
+    } else if (selectionRequest.bookingMode === 'passenger') {
+      setBookingMode('passenger');
+      setIncludeVehicle(false);
+      setDewasaCount((c) => (c === 0 ? 1 : c));
+    }
+  }, [selectionRequest]);
 
   const selectedVehicle = useMemo(() => {
     if (!selectedRoute || !includeVehicle) return null;
@@ -181,8 +238,29 @@ export function BookingSection({
       anakCount > 0 ? `${anakCount} Anak` : null,
       bayiCount > 0 ? `${bayiCount} Bayi` : null,
     ].filter(Boolean);
-    return parts.length > 0 ? parts.join(', ') : 'Tidak ada penumpang';
+    return parts.length > 0 ? parts.join(', ') : 'Tidak ada penumpang (Khusus Kendaraan)';
   }, [dewasaCount, anakCount, bayiCount]);
+
+  function handleSelectBookingMode(mode: 'passenger' | 'vehicle' | 'both') {
+    setBookingMode(mode);
+    setErrorMsg(null);
+    if (mode === 'passenger') {
+      setIncludeVehicle(false);
+      if (dewasaCount + anakCount + bayiCount === 0) {
+        setDewasaCount(1);
+      }
+    } else if (mode === 'vehicle') {
+      setIncludeVehicle(true);
+      setDewasaCount(0);
+      setAnakCount(0);
+      setBayiCount(0);
+    } else {
+      setIncludeVehicle(true);
+      if (dewasaCount + anakCount + bayiCount === 0) {
+        setDewasaCount(1);
+      }
+    }
+  }
 
   async function handleCreateBooking(e: FormEvent) {
     e.preventDefault();
@@ -236,24 +314,56 @@ export function BookingSection({
     }
   }
 
+  function handleSelectPaymentProof(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] || null;
+    if (paymentProofPreviewUrl) {
+      URL.revokeObjectURL(paymentProofPreviewUrl);
+      setPaymentProofPreviewUrl(null);
+    }
+    setPaymentProofFile(file);
+    setErrorMsg(null);
+    if (file && file.type.startsWith('image/')) {
+      setPaymentProofPreviewUrl(URL.createObjectURL(file));
+    }
+  }
+
+  function handleClearPaymentProof() {
+    if (paymentProofPreviewUrl) {
+      URL.revokeObjectURL(paymentProofPreviewUrl);
+    }
+    setPaymentProofFile(null);
+    setPaymentProofPreviewUrl(null);
+  }
+
   async function handleVerifyQrisPayment() {
     if (!activeBooking) return;
+    if (!paymentProofFile) {
+      setErrorMsg(
+        'Mohon upload bukti bayar (foto/screenshot transfer QRIS atau nomor telepon DANA) terlebih dahulu.'
+      );
+      return;
+    }
+
     setErrorMsg(null);
     setVerifying(true);
     try {
+      const formData = new FormData();
+      formData.append('paymentChannel', paymentChannel);
+      if (paymentRefInput.trim()) {
+        formData.append('paymentReference', paymentRefInput.trim());
+      }
+      formData.append('paymentProof', paymentProofFile);
+
       const res = await fetch(
         `/api/public/bookings/${encodeURIComponent(activeBooking.booking_code)}/verify-qris`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            paymentReference: paymentRefInput.trim() || undefined,
-          }),
+          body: formData,
         }
       );
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Gagal memverifikasi pembayaran QRIS DANA.');
+        throw new Error(data.error || 'Gagal mengirim bukti bayar & verifikasi pembayaran.');
       }
       setActiveBooking(data.booking);
       setConfirmation(data.confirmation);
@@ -268,6 +378,8 @@ export function BookingSection({
     setActiveBooking(null);
     setConfirmation(null);
     setPaymentRefInput('');
+    setPaymentChannel('QRIS DANA');
+    handleClearPaymentProof();
     setErrorMsg(null);
   }
 
@@ -277,14 +389,20 @@ export function BookingSection({
     setTimeout(() => setCopiedCode(false), 1800);
   }
 
+  function handleCopyDanaNumber(phone: string) {
+    navigator.clipboard?.writeText(phone).catch(() => undefined);
+    setCopiedDanaNumber(true);
+    setTimeout(() => setCopiedDanaNumber(false), 1800);
+  }
+
   if (schedules.length === 0) {
     return (
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center">
+      <section className="px-4 py-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center">
           <p className="font-display text-base font-semibold text-slate-900">
             Jadwal Pelayaran Belum Tersedia
           </p>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-xs text-slate-600">
             Silakan hubungi Admin {settings.owner_name} di WhatsApp{' '}
             {settings.admin_whatsapp_display}.
           </p>
@@ -303,33 +421,71 @@ export function BookingSection({
   };
 
   return (
-    <section id="booking-section" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <section id="booking-section" className="px-4 py-4">
+      <div className="mb-3 flex flex-col gap-2.5">
         <div>
-          <h2 className="font-display text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
+          <h2 className="font-display text-lg font-bold tracking-tight text-slate-950">
             Pemesanan Tiket Penumpang & Kendaraan
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Pilih rute, salah satu dari 9 kelas penumpang (Dewasa/Anak/Bayi), serta tiket kendaraan
-            Golongan II.A sampai VII secara otomatis.
+          <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+            Pilih rute, jenis tiket (9 kelas penumpang & 12 golongan kendaraan), lalu bayar via
+            QRIS atau transfer DANA.
           </p>
         </div>
+        <button
+          type="button"
+          onClick={() => setShowOfficialPoster((v) => !v)}
+          className="inline-flex min-h-[40px] w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+        >
+          {showOfficialPoster ? 'Tutup Tabel Tarif Resmi DLU' : 'Lihat Tabel Tarif Resmi DLU'}
+        </button>
       </div>
 
+      {showOfficialPoster && (
+        <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-sm font-bold text-slate-950">
+                Daftar Tarif Tiket Penumpang & Kendaraan KM. Dharma Kencana V (Update 01 Oktober 2026)
+              </h3>
+              <p className="text-xs text-slate-600">
+                PT. Dharma Lautan Utama — Rute Donggala - Surabaya & Donggala - Balikpapan
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowOfficialPoster(false)}
+              className="text-xs font-semibold text-sky-700 hover:underline"
+            >
+              Sembunyikan
+            </button>
+          </div>
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+            <img
+              src="/assets/aistudio/931942518_10228735740778003_6415094793774513179_n_d23696d2.jpg"
+              alt="Daftar Tarif Tiket Penumpang dan Kendaraan KM. Dharma Kencana V"
+              referrerPolicy="no-referrer"
+              className="mx-auto max-h-[640px] w-auto object-contain"
+            />
+          </div>
+        </div>
+      )}
+
       {activeBooking ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left: QRIS DANA or Verified Confirmation */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:col-span-7">
+        <div className="space-y-4">
+          {/* Payment / Confirmation Card */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-4">
             {confirmation && activeBooking.payment_status === 'paid' ? (
               <div>
-                <div className="flex items-start gap-3 border-b border-slate-200 pb-4">
+                  <div className="flex items-start gap-3 border-b border-slate-200 pb-4">
                   <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
                   <div>
                     <h3 className="font-display text-lg font-bold text-slate-950">
-                      Pembayaran QRIS DANA Terverifikasi
+                      Pembayaran ({activeBooking.payment_method}) Terverifikasi
                     </h3>
                     <p className="mt-0.5 text-sm text-slate-600">
-                      Pemasukan telah tercatat otomatis ke kas usaha {settings.app_name}.
+                      Bukti bayar telah diterima dan pemasukan tercatat ke kas usaha{' '}
+                      {settings.app_name}.
                     </p>
                   </div>
                 </div>
@@ -351,6 +507,11 @@ export function BookingSection({
                       <span>{copiedCode ? 'Tersalin' : 'Salin Kode'}</span>
                     </button>
                   </div>
+                  {activeBooking.payment_proof_name && (
+                    <p className="mt-2 text-xs font-medium text-emerald-800">
+                      Bukti bayar terlampir: {activeBooking.payment_proof_name}
+                    </p>
+                  )}
                   <p className="mt-2 text-xs text-slate-600">
                     Status E-Tiket:{' '}
                     <strong className="text-slate-900">Menunggu Penerbitan Reseller</strong>.
@@ -364,7 +525,7 @@ export function BookingSection({
                     Konfirmasi Pemesanan ke WhatsApp & Email Pelanggan
                   </p>
 
-                  <div className="flex flex-col gap-2.5 sm:flex-row">
+                  <div className="flex flex-col gap-2.5">
                     <a
                       href={confirmation.whatsappUrl}
                       target="_blank"
@@ -394,7 +555,7 @@ export function BookingSection({
                   </div>
                 </div>
 
-                <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-200 pt-4">
+                <div className="mt-5 flex flex-col gap-2.5 border-t border-slate-200 pt-4">
                   <button
                     type="button"
                     onClick={() =>
@@ -417,7 +578,9 @@ export function BookingSection({
               <div>
                 <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
                   <div>
-                    <p className="text-xs font-medium text-sky-800">Checkout QRIS DANA Resmi</p>
+                    <p className="text-xs font-medium text-sky-800">
+                      Pembayaran via QRIS atau Nomor Telepon DANA
+                    </p>
                     <h3 className="font-display mt-0.5 text-lg font-bold text-slate-950">
                       Selesaikan Pembayaran Tiket
                     </h3>
@@ -430,36 +593,157 @@ export function BookingSection({
                   </div>
                 </div>
 
-                <div className="mt-5 grid grid-cols-1 items-center gap-6 sm:grid-cols-12">
-                  <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50 p-4 sm:col-span-5">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                      <QrCode className="h-4 w-4 text-sky-700" />
-                      <span>QRIS DANA</span>
-                    </div>
-                    <img
-                      src={settings.qris_image_url || checkoutQrUrl}
-                      alt="QRIS DANA Donggala Bahari Express"
-                      referrerPolicy="no-referrer"
-                      className="mt-3 h-48 w-48 rounded-lg border border-slate-200 bg-white object-contain p-2"
-                    />
-                    <p className="mt-2.5 text-center text-xs font-semibold text-slate-900">
-                      {settings.qris_merchant_name}
-                    </p>
-                    <p className="font-mono mt-0.5 text-[11px] text-slate-500 tabular-nums">
-                      NMID: {settings.qris_nmid} · DANA {settings.qris_dana_number}
-                    </p>
+                {/* Pilihan Metode Bayar: QRIS vs Nomor Telepon */}
+                <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentChannel('QRIS DANA')}
+                    className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                      paymentChannel === 'QRIS DANA'
+                        ? 'bg-white text-slate-950 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-950'
+                    }`}
+                  >
+                    <QrCode className="h-4 w-4 text-sky-700" />
+                    <span>Bayar via QRIS</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPaymentChannel('Transfer Nomor DANA')}
+                    className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                      paymentChannel === 'Transfer Nomor DANA'
+                        ? 'bg-white text-slate-950 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-950'
+                    }`}
+                  >
+                    <Smartphone className="h-4 w-4 text-sky-700" />
+                    <span>Nomor Telepon ({settings.qris_dana_number})</span>
+                  </button>
+                </div>
+
+                <div className="mt-4 space-y-4">
+                  {/* Atas: Detail QRIS atau Nomor Telepon */}
+                  <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    {paymentChannel === 'QRIS DANA' ? (
+                      <>
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                          <QrCode className="h-4 w-4 text-sky-700" />
+                          <span>Scan QRIS DANA</span>
+                        </div>
+                        <img
+                          src={settings.qris_image_url || checkoutQrUrl}
+                          alt="QRIS DANA"
+                          referrerPolicy="no-referrer"
+                          className="mt-3 h-48 w-48 rounded-lg border border-slate-200 bg-white object-contain p-2"
+                        />
+                        <p className="mt-2.5 text-center text-xs font-semibold text-slate-900">
+                          {settings.qris_merchant_name}
+                        </p>
+                        <p className="font-mono mt-0.5 text-[11px] text-slate-500 tabular-nums">
+                          NMID: {settings.qris_nmid}
+                        </p>
+                      </>
+                    ) : (
+                      <div className="flex w-full flex-col items-center py-2 text-center">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sky-100 text-sky-700">
+                          <Smartphone className="h-6 w-6" />
+                        </div>
+                        <p className="mt-3 text-xs font-semibold text-slate-700">
+                          Transfer ke Nomor Telepon / DANA
+                        </p>
+                        <p className="font-mono mt-1.5 text-xl font-bold tracking-tight text-slate-950 tabular-nums">
+                          {settings.qris_dana_number}
+                        </p>
+                        <p className="mt-1 text-xs font-medium text-slate-700">
+                          a/n {settings.qris_merchant_name}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyDanaNumber(settings.qris_dana_number)}
+                          className="mt-3 inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>{copiedDanaNumber ? 'Nomor Tersalin' : 'Salin Nomor DANA'}</span>
+                        </button>
+                        <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+                          Kirim transfer DANA / e-Wallet / m-Banking ke nomor di atas, lalu unggah
+                          bukti transfer di bawah.
+                        </p>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="space-y-4 sm:col-span-7">
+                  {/* Bawah: Nominal + Upload Bukti Bayar + Konfirmasi */}
+                  <div className="space-y-4">
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                       <p className="text-xs text-slate-500">Total yang Harus Dibayar</p>
                       <p className="font-mono mt-1 text-2xl font-bold text-slate-950 tabular-nums">
                         {formatRupiah(activeBooking.total_amount)}
                       </p>
                       <p className="mt-1 text-xs text-slate-600">
-                        Scan QRIS di atas melalui aplikasi DANA, m-Banking, atau e-Wallet apa saja
-                        sesuai nominal persis.
+                        {paymentChannel === 'QRIS DANA'
+                          ? 'Scan QRIS di samping via DANA, m-Banking, atau e-Wallet sesuai nominal persis.'
+                          : `Transfer ke nomor DANA ${settings.qris_dana_number} sesuai nominal persis.`}
                       </p>
+                    </div>
+
+                    {/* Upload Bukti Bayar */}
+                    <div>
+                      <label
+                        htmlFor="payment-proof-input"
+                        className="block text-xs font-semibold text-slate-700"
+                      >
+                        Upload Bukti Bayar (Wajib — Screenshot QRIS / Transfer Nomor DANA)
+                      </label>
+                      {!paymentProofFile ? (
+                        <label
+                          htmlFor="payment-proof-input"
+                          className="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-4 py-4 text-center transition-colors hover:border-sky-600 hover:bg-sky-50/40"
+                        >
+                          <Upload className="h-5 w-5 text-sky-700" />
+                          <span className="mt-1.5 text-xs font-semibold text-slate-800">
+                            Pilih Foto / Screenshot / PDF Bukti Bayar
+                          </span>
+                          <span className="mt-0.5 text-[11px] text-slate-500">
+                            Format: JPG, PNG, WEBP, atau PDF (Maks 6 MB)
+                          </span>
+                          <input
+                            id="payment-proof-input"
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,.pdf"
+                            onChange={handleSelectPaymentProof}
+                            className="sr-only"
+                          />
+                        </label>
+                      ) : (
+                        <div className="mt-1.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-semibold text-emerald-950">
+                                {paymentProofFile.name}
+                              </p>
+                              <p className="text-[11px] text-emerald-700">
+                                {(paymentProofFile.size / 1024).toFixed(0)} KB · Siap dikirim
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={handleClearPaymentProof}
+                              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-white"
+                              aria-label="Hapus bukti bayar"
+                            >
+                              <X className="h-4 w-4" />
+                            </button>
+                          </div>
+                          {paymentProofPreviewUrl && (
+                            <img
+                              src={paymentProofPreviewUrl}
+                              alt="Pratinjau bukti bayar"
+                              className="mt-2.5 max-h-40 w-full rounded-lg border border-slate-200 bg-white object-contain"
+                            />
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div>
@@ -467,7 +751,7 @@ export function BookingSection({
                         htmlFor="qris-ref-input"
                         className="block text-xs font-semibold text-slate-700"
                       >
-                        Nomor Referensi / ID Transaksi DANA (Opsional)
+                        Nomor Referensi / ID Transaksi (Opsional)
                       </label>
                       <input
                         id="qris-ref-input"
@@ -486,16 +770,16 @@ export function BookingSection({
                       </div>
                     )}
 
-                    <div className="flex flex-col gap-2.5 sm:flex-row">
+                    <div className="flex flex-col gap-2.5">
                       <button
                         type="button"
                         disabled={verifying}
                         onClick={handleVerifyQrisPayment}
-                        className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-800 disabled:opacity-60"
+                        className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-800 disabled:opacity-60"
                       >
                         <CreditCard className="h-4 w-4" />
                         <span>
-                          {verifying ? 'Memverifikasi...' : 'Verifikasi & Catat Pembayaran'}
+                          {verifying ? 'Mengirim Bukti Bayar...' : 'Kirim Bukti Bayar & Selesaikan'}
                         </span>
                       </button>
                       <button
@@ -512,8 +796,8 @@ export function BookingSection({
             )}
           </div>
 
-          {/* Right: Summary */}
-          <aside className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:col-span-5">
+          {/* Summary Card */}
+          <aside className="rounded-2xl border border-slate-200 bg-white p-4">
             <h4 className="font-display text-base font-bold text-slate-950">
               Ringkasan Pemesanan
             </h4>
@@ -583,25 +867,25 @@ export function BookingSection({
           </aside>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="space-y-4">
           {/* Form Column */}
           <form
             onSubmit={handleCreateBooking}
-            className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:col-span-7"
+            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4"
           >
-            {/* Step 1: Origin filter & Route select */}
+            {/* Step 1: Origin filter & Route select (ringkas tanpa harga) */}
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="text-xs font-semibold text-slate-700">
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold text-slate-700">
                   1. Pilih Pelabuhan Asal & Rute Keberangkatan
                 </label>
-                <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
+                <div className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 no-scrollbar">
                   {origins.map((orig) => (
                     <button
                       key={orig}
                       type="button"
                       onClick={() => setOriginFilter(orig)}
-                      className={`min-h-[34px] rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      className={`min-h-[36px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                         originFilter === orig
                           ? 'bg-white text-slate-950 shadow-xs'
                           : 'text-slate-600 hover:text-slate-950'
@@ -613,7 +897,7 @@ export function BookingSection({
                 </div>
               </div>
 
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="mt-2.5 grid grid-cols-1 gap-2">
                 {filteredSchedules.map((route) => {
                   const isSelected = selectedRoute?.id === route.id;
                   return (
@@ -621,9 +905,9 @@ export function BookingSection({
                       key={route.id}
                       type="button"
                       onClick={() => onSelectRouteId(route.id)}
-                      className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors ${
+                      className={`flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
                         isSelected
-                          ? 'border-sky-700 bg-sky-50/70'
+                          ? 'border-sky-700 bg-sky-50/80 ring-1 ring-sky-700'
                           : 'border-slate-200 bg-white hover:border-slate-300'
                       }`}
                     >
@@ -635,305 +919,425 @@ export function BookingSection({
                           {route.departure_time}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-0.5 text-xs text-slate-600">
                         {route.ship_name} · {formatDateId(route.departure_date)}
                       </p>
-                      <div className="mt-2 flex w-full items-center justify-between text-xs">
-                        <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                          Ekonomi {formatRupiah(route.price_ekonomi)}
-                        </span>
-                        {route.route_discount_amount > 0 && (
-                          <span className="font-medium text-amber-700 tabular-nums">
-                            Diskon {formatRupiah(route.route_discount_amount)}
-                          </span>
-                        )}
-                      </div>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Step 2: 9 Passenger Classes */}
-            <div className="border-t border-slate-200 pt-5">
-              <div className="flex items-center justify-between gap-2">
-                <label className="text-xs font-semibold text-slate-700">
-                  2. Pilih Kelas Penumpang (9 Kategori DLU)
-                </label>
-                <span className="text-xs text-slate-500 tabular-nums">
-                  Tersedia {selectedRoute?.seats_available || 0} kursi
-                </span>
-              </div>
-              <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {PASSENGER_CLASSES.map((cls) => {
-                  const classPrice =
-                    selectedRoute?.passenger_tariffs?.[cls]?.dewasa ??
-                    selectedRoute?.price_ekonomi ??
-                    0;
-                  const active = ticketClass === cls;
-                  return (
-                    <button
-                      key={cls}
-                      type="button"
-                      onClick={() => setTicketClass(cls)}
-                      className={`flex min-h-[54px] flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-colors ${
-                        active
-                          ? 'border-sky-700 bg-sky-50/80 text-sky-950'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-                      }`}
-                    >
-                      <span className="text-xs font-semibold leading-tight">{cls}</span>
-                      <span className="font-mono mt-0.5 text-[11px] font-medium text-sky-800 tabular-nums">
-                        {formatRupiah(classPrice)}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Step 3: Age Tiers (Dewasa / Anak / Bayi) */}
-            <div className="border-t border-slate-200 pt-5">
+            {/* Step 2: Kategori Tiket (Ringkas) */}
+            <div className="border-t border-slate-200 pt-4">
               <label className="block text-xs font-semibold text-slate-700">
-                3. Jumlah Penumpang Berdasarkan Usia ({ticketClass})
+                2. Kategori Tiket
               </label>
-              <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {/* Dewasa */}
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:flex-col sm:items-stretch sm:gap-2">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-900">Dewasa</p>
-                    <p className="font-mono text-[11px] font-medium text-sky-800 tabular-nums">
-                      {formatRupiah(pricing.dewasaUnit)}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      aria-label="Kurangi Dewasa"
-                      onClick={() => setDewasaCount((c) => Math.max(0, c - 1))}
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                    >
-                      <Minus className="h-4 w-4" />
-                    </button>
-                    <span className="font-mono min-w-[2rem] text-center text-base font-bold text-slate-950 tabular-nums">
-                      {dewasaCount}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label="Tambah Dewasa"
-                      onClick={() => setDewasaCount((c) => Math.min(20, c + 1))}
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Anak */}
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:flex-col sm:items-stretch sm:gap-2">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-900">Anak</p>
-                    <p className="font-mono text-[11px] font-medium text-sky-800 tabular-nums">
-                      {formatRupiah(pricing.anakUnit)}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      aria-label="Kurangi Anak"
-                      onClick={() => setAnakCount((c) => Math.max(0, c - 1))}
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                    >
-                      <Minus className="h-4 w-4" />
-                    </button>
-                    <span className="font-mono min-w-[2rem] text-center text-base font-bold text-slate-950 tabular-nums">
-                      {anakCount}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label="Tambah Anak"
-                      onClick={() => setAnakCount((c) => Math.min(20, c + 1))}
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Bayi */}
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:flex-col sm:items-stretch sm:gap-2">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-900">Bayi</p>
-                    <p className="font-mono text-[11px] font-medium text-sky-800 tabular-nums">
-                      {formatRupiah(pricing.bayiUnit)}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      aria-label="Kurangi Bayi"
-                      onClick={() => setBayiCount((c) => Math.max(0, c - 1))}
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                    >
-                      <Minus className="h-4 w-4" />
-                    </button>
-                    <span className="font-mono min-w-[2rem] text-center text-base font-bold text-slate-950 tabular-nums">
-                      {bayiCount}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label="Tambah Bayi"
-                      onClick={() => setBayiCount((c) => Math.min(20, c + 1))}
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Step 4: Tiket Kendaraan (Golongan II.A - VII) */}
-            <div className="border-t border-slate-200 pt-5">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Car className="h-4 w-4 text-sky-700" />
-                  <span className="text-xs font-semibold text-slate-700">
-                    4. Tiket Kendaraan (Opsional — Golongan II.A s/d VII)
-                  </span>
-                </div>
+              <div className="mt-2 grid grid-cols-3 gap-2">
                 <button
                   type="button"
-                  onClick={() => setIncludeVehicle((v) => !v)}
-                  className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    includeVehicle
-                      ? 'border-sky-700 bg-sky-700 text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                  onClick={() => handleSelectBookingMode('passenger')}
+                  className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors ${
+                    bookingMode === 'passenger'
+                      ? 'border-sky-700 bg-sky-50/90 text-sky-950 ring-1 ring-sky-700'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                   }`}
                 >
-                  {includeVehicle ? 'Kendaraan Disertakan' : '+ Tambah Kendaraan'}
+                  <Users className="h-3.5 w-3.5 shrink-0 text-sky-700" />
+                  <span>Penumpang</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectBookingMode('vehicle')}
+                  className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors ${
+                    bookingMode === 'vehicle'
+                      ? 'border-sky-700 bg-sky-50/90 text-sky-950 ring-1 ring-sky-700'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                  }`}
+                >
+                  <Car className="h-3.5 w-3.5 shrink-0 text-sky-700" />
+                  <span>Kendaraan</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectBookingMode('both')}
+                  className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors ${
+                    bookingMode === 'both'
+                      ? 'border-sky-700 bg-sky-50/90 text-sky-950 ring-1 ring-sky-700'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                  }`}
+                >
+                  <Users className="h-3.5 w-3.5 shrink-0 text-sky-700" />
+                  <Car className="h-3.5 w-3.5 shrink-0 text-sky-700" />
+                  <span className="truncate">Keduanya</span>
                 </button>
               </div>
+            </div>
 
-              {includeVehicle && selectedRoute && (
-                <div className="mt-3 space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-                  <div>
-                    <label
-                      htmlFor="vehicle-gol-select"
-                      className="block text-xs font-semibold text-slate-700"
-                    >
-                      Pilih Golongan & Jenis Kendaraan
+            {/* Step 3: 9 Passenger Classes & Age Tiers (Harga muncul di jenis tiket) */}
+            {bookingMode !== 'vehicle' && (
+              <>
+                <div className="border-t border-slate-200 pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-xs font-semibold text-slate-700">
+                      3. Pilih Jenis Tiket Penumpang (Harga sesuai Rute)
                     </label>
-                    <select
-                      id="vehicle-gol-select"
-                      value={vehicleGolongan}
-                      onChange={(e) => setVehicleGolongan(e.target.value)}
-                      className="mt-1.5 w-full min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 focus:border-sky-700 focus:outline-none"
-                    >
+                    <span className="text-xs text-slate-500 tabular-nums">
+                      {selectedRoute?.seats_available || 0} kursi tersedia
+                    </span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {PASSENGER_CLASSES.map((cls) => {
+                      const tier = selectedRoute?.passenger_tariffs?.[cls];
+                      const dewasaPrice = tier?.dewasa ?? selectedRoute?.price_ekonomi ?? 0;
+                      const anakPrice = tier?.anak ?? 0;
+                      const bayiPrice = tier?.bayi ?? 0;
+                      const active = ticketClass === cls;
+                      return (
+                        <button
+                          key={cls}
+                          type="button"
+                          onClick={() => setTicketClass(cls)}
+                          className={`flex min-h-[64px] flex-col items-start justify-between rounded-xl border px-3 py-2 text-left transition-colors ${
+                            active
+                              ? 'border-sky-700 bg-sky-50/90 text-sky-950 ring-1 ring-sky-700'
+                              : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                          }`}
+                        >
+                          <span className="text-xs font-bold leading-tight">{cls}</span>
+                          <div className="mt-1 w-full">
+                            <span className="font-mono block text-xs font-bold text-sky-800 tabular-nums">
+                              {formatRupiah(dewasaPrice)}
+                            </span>
+                            <span className="font-mono block text-[10px] text-slate-500 tabular-nums">
+                              Ank {formatRupiah(anakPrice)} · Byi {formatRupiah(bayiPrice)}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-200 pt-4">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    4. Jumlah Penumpang ({ticketClass})
+                  </label>
+                  <div className="mt-2.5 grid grid-cols-1 gap-2">
+                    {/* Dewasa */}
+                    <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
+                      <div>
+                        <p className="text-xs font-semibold text-slate-900">Dewasa</p>
+                        <p className="font-mono text-[11px] font-medium text-sky-800 tabular-nums">
+                          {formatRupiah(pricing.dewasaUnit)}
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          aria-label="Kurangi Dewasa"
+                          onClick={() => setDewasaCount((c) => Math.max(0, c - 1))}
+                          className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                        >
+                          <Minus className="h-4 w-4" />
+                        </button>
+                        <span className="font-mono min-w-[2rem] text-center text-base font-bold text-slate-950 tabular-nums">
+                          {dewasaCount}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Tambah Dewasa"
+                          onClick={() => setDewasaCount((c) => Math.min(20, c + 1))}
+                          className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Anak */}
+                    <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
+                      <div>
+                        <p className="text-xs font-semibold text-slate-900">Anak</p>
+                        <p className="font-mono text-[11px] font-medium text-sky-800 tabular-nums">
+                          {formatRupiah(pricing.anakUnit)}
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          aria-label="Kurangi Anak"
+                          onClick={() => setAnakCount((c) => Math.max(0, c - 1))}
+                          className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                        >
+                          <Minus className="h-4 w-4" />
+                        </button>
+                        <span className="font-mono min-w-[2rem] text-center text-base font-bold text-slate-950 tabular-nums">
+                          {anakCount}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Tambah Anak"
+                          onClick={() => setAnakCount((c) => Math.min(20, c + 1))}
+                          className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Bayi */}
+                    <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
+                      <div>
+                        <p className="text-xs font-semibold text-slate-900">Bayi</p>
+                        <p className="font-mono text-[11px] font-medium text-sky-800 tabular-nums">
+                          {formatRupiah(pricing.bayiUnit)}
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          aria-label="Kurangi Bayi"
+                          onClick={() => setBayiCount((c) => Math.max(0, c - 1))}
+                          className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                        >
+                          <Minus className="h-4 w-4" />
+                        </button>
+                        <span className="font-mono min-w-[2rem] text-center text-base font-bold text-slate-950 tabular-nums">
+                          {bayiCount}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Tambah Bayi"
+                          onClick={() => setBayiCount((c) => Math.min(20, c + 1))}
+                          className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Tiket Kendaraan (Golongan II.A - VII) */}
+            {includeVehicle && selectedRoute && (
+              <div className="border-t border-slate-200 pt-5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Car className="h-4 w-4 text-sky-700" />
+                    <span className="text-xs font-semibold text-slate-700">
+                      {bookingMode === 'vehicle' ? '3.' : '5.'} Pilih Jenis Tiket Kendaraan
+                      (Golongan II.A – VII)
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-500">Klik tarif Kosong / Isi</span>
+                </div>
+
+                <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-100 text-[11px] text-slate-700">
+                      <tr>
+                        <th className="px-3 py-2.5 font-bold">Jenis Tiket Kendaraan</th>
+                        <th className="px-2.5 py-2.5 font-bold text-center">Gol</th>
+                        <th className="px-2.5 py-2.5 font-bold text-right">Kosong</th>
+                        <th className="px-2.5 py-2.5 font-bold text-right">Isi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 bg-white">
                       {(selectedRoute.vehicle_tariffs || []).map((v) => {
-                        const priceText = v.is_nego
-                          ? 'NEGO'
-                          : v.price_isi !== null
-                          ? `Kosong ${formatRupiah(v.price_kosong ?? 0)} / Isi ${formatRupiah(v.price_isi)}`
-                          : `${formatRupiah(v.price_kosong ?? 0)}`;
+                        const isRowSelected = vehicleGolongan === v.golongan;
                         return (
-                          <option key={v.golongan} value={v.golongan}>
-                            Gol. {v.golongan} — {v.label} ({priceText})
-                          </option>
+                          <tr
+                            key={v.golongan}
+                            onClick={() => {
+                              setVehicleGolongan(v.golongan);
+                              if (v.price_isi === null) setVehicleLoadType('Kosong');
+                            }}
+                            className={`cursor-pointer transition-colors ${
+                              isRowSelected ? 'bg-sky-50/90' : 'hover:bg-slate-50'
+                            }`}
+                          >
+                            <td className="px-3 py-2 font-medium text-slate-900">
+                              <span className="block leading-snug">{v.label}</span>
+                            </td>
+                            <td className="px-2.5 py-2 text-center font-mono font-bold text-slate-800 whitespace-nowrap">
+                              {v.golongan}
+                            </td>
+                            <td className="px-2 py-1.5 text-right whitespace-nowrap">
+                              {v.is_nego ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setVehicleGolongan(v.golongan);
+                                    setVehicleLoadType('Kosong');
+                                  }}
+                                  className={`rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-bold ${
+                                    isRowSelected
+                                      ? 'bg-amber-600 text-white'
+                                      : 'bg-amber-100 text-amber-900 hover:bg-amber-200'
+                                  }`}
+                                >
+                                  NEGO
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setVehicleGolongan(v.golongan);
+                                    setVehicleLoadType('Kosong');
+                                  }}
+                                  className={`rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-semibold tabular-nums transition-colors ${
+                                    isRowSelected && vehicleLoadType === 'Kosong'
+                                      ? 'bg-sky-700 text-white'
+                                      : 'bg-slate-100 text-slate-900 hover:bg-sky-100'
+                                  }`}
+                                >
+                                  {formatRupiah(v.price_kosong ?? 0)}
+                                </button>
+                              )}
+                            </td>
+                            <td className="px-2 py-1.5 text-right whitespace-nowrap">
+                              {v.is_nego ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setVehicleGolongan(v.golongan);
+                                    setVehicleLoadType('Isi');
+                                  }}
+                                  className={`rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-bold ${
+                                    isRowSelected
+                                      ? 'bg-amber-600 text-white'
+                                      : 'bg-amber-100 text-amber-900 hover:bg-amber-200'
+                                  }`}
+                                >
+                                  NEGO
+                                </button>
+                              ) : v.price_isi !== null ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setVehicleGolongan(v.golongan);
+                                    setVehicleLoadType('Isi');
+                                  }}
+                                  className={`rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-semibold tabular-nums transition-colors ${
+                                    isRowSelected && vehicleLoadType === 'Isi'
+                                      ? 'bg-sky-700 text-white'
+                                      : 'bg-slate-100 text-slate-900 hover:bg-sky-100'
+                                  }`}
+                                >
+                                  {formatRupiah(v.price_isi)}
+                                </button>
+                              ) : (
+                                <span className="inline-block px-2.5 py-1.5 font-mono text-[11px] text-slate-400">
+                                  -
+                                </span>
+                              )}
+                            </td>
+                          </tr>
                         );
                       })}
-                    </select>
-                  </div>
-
-                  {selectedVehicle && !selectedVehicle.is_nego && (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700">
-                          Kondisi Muatan Kendaraan
-                        </label>
-                        <div className="mt-1.5 grid grid-cols-2 gap-1.5 rounded-xl bg-white p-1 border border-slate-200">
-                          <button
-                            type="button"
-                            onClick={() => setVehicleLoadType('Kosong')}
-                            className={`min-h-[40px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
-                              vehicleLoadType === 'Kosong'
-                                ? 'bg-sky-700 text-white'
-                                : 'text-slate-700 hover:bg-slate-100'
-                            }`}
-                          >
-                            Kosong
-                          </button>
-                          <button
-                            type="button"
-                            disabled={selectedVehicle.price_isi === null}
-                            onClick={() => setVehicleLoadType('Isi')}
-                            className={`min-h-[40px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
-                              selectedVehicle.price_isi === null
-                                ? 'cursor-not-allowed text-slate-300'
-                                : vehicleLoadType === 'Isi'
-                                ? 'bg-sky-700 text-white'
-                                : 'text-slate-700 hover:bg-slate-100'
-                            }`}
-                          >
-                            {selectedVehicle.price_isi === null ? 'Isi (N/A)' : 'Isi Muatan'}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="vehicle-plate"
-                          className="block text-xs font-semibold text-slate-700"
-                        >
-                          Nomor Polisi / Plat Kendaraan
-                        </label>
-                        <input
-                          id="vehicle-plate"
-                          type="text"
-                          value={vehiclePlateNumber}
-                          onChange={(e) => setVehiclePlateNumber(e.target.value.toUpperCase())}
-                          placeholder="Contoh: DN 1234 AB"
-                          className="font-mono mt-1.5 w-full min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-sky-700 focus:outline-none"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {pricing.vehicleIsNego && (
-                    <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
-                      <p className="font-semibold">
-                        Golongan VII (Alat Berat) — Tarif Negosiasi (NEGO)
-                      </p>
-                      <p className="mt-1 leading-relaxed text-amber-900">
-                        Pengiriman alat berat dihitung berdasarkan dimensi dan tonase muatan.
-                        Silakan hubungi Admin {settings.owner_name} langsung via WhatsApp untuk
-                        konfirmasi tarif & pemesanan.
-                      </p>
-                      <a
-                        href={buildAdminWhatsappUrl(
-                          settings.admin_whatsapp,
-                          `Halo Admin ${settings.owner_name}, saya ingin menanyakan tarif NEGO Alat Berat (Gol. VII) untuk rute ${selectedRoute.origin_port} -> ${selectedRoute.destination_port} (${selectedRoute.ship_name}, ${formatDateId(selectedRoute.departure_date)}).`
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2.5 inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 font-semibold text-white hover:bg-emerald-700"
-                      >
-                        <MessageCircle className="h-4 w-4" />
-                        <span>Tanya Tarif NEGO ke WhatsApp ({settings.admin_whatsapp_display})</span>
-                      </a>
-                    </div>
-                  )}
+                    </tbody>
+                  </table>
                 </div>
-              )}
-            </div>
+
+                {selectedVehicle && !selectedVehicle.is_nego && (
+                  <div className="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                    <div>
+                      <p className="text-xs font-semibold text-slate-700">
+                        Kendaraan Dipilih: Gol. {selectedVehicle.golongan}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-600">{selectedVehicle.label}</p>
+                      <div className="mt-2 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-white p-1">
+                        <button
+                          type="button"
+                          onClick={() => setVehicleLoadType('Kosong')}
+                          className={`min-h-[38px] rounded-lg px-2 py-1 text-xs font-semibold transition-colors ${
+                            vehicleLoadType === 'Kosong'
+                              ? 'bg-sky-700 text-white'
+                              : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          Kosong
+                        </button>
+                        <button
+                          type="button"
+                          disabled={selectedVehicle.price_isi === null}
+                          onClick={() => setVehicleLoadType('Isi')}
+                          className={`min-h-[38px] rounded-lg px-2 py-1 text-xs font-semibold transition-colors ${
+                            selectedVehicle.price_isi === null
+                              ? 'cursor-not-allowed text-slate-300'
+                              : vehicleLoadType === 'Isi'
+                              ? 'bg-sky-700 text-white'
+                              : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {selectedVehicle.price_isi === null ? 'Isi (-)' : 'Isi Muatan'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="vehicle-plate"
+                        className="block text-xs font-semibold text-slate-700"
+                      >
+                        Nomor Polisi / Plat Kendaraan (Opsional)
+                      </label>
+                      <input
+                        id="vehicle-plate"
+                        type="text"
+                        value={vehiclePlateNumber}
+                        onChange={(e) => setVehiclePlateNumber(e.target.value.toUpperCase())}
+                        placeholder="Contoh: DN 1234 AB"
+                        className="font-mono mt-1.5 w-full min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-sky-700 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {pricing.vehicleIsNego && (
+                  <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+                    <p className="font-semibold">
+                      Golongan VII (Alat Berat) — Tarif Negosiasi (NEGO)
+                    </p>
+                    <p className="mt-1 leading-relaxed text-amber-900">
+                      Pengiriman alat berat dihitung berdasarkan dimensi dan tonase muatan.
+                      Silakan hubungi Admin {settings.owner_name} langsung via WhatsApp untuk
+                      konfirmasi tarif & pemesanan.
+                    </p>
+                    <a
+                      href={buildAdminWhatsappUrl(
+                        settings.admin_whatsapp,
+                        `Halo Admin ${settings.owner_name}, saya ingin menanyakan tarif NEGO Alat Berat (Gol. VII) untuk rute ${selectedRoute.origin_port} -> ${selectedRoute.destination_port} (${selectedRoute.ship_name}, ${formatDateId(selectedRoute.departure_date)}).`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2.5 inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 font-semibold text-white hover:bg-emerald-700"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      <span>Tanya Tarif NEGO ke WhatsApp ({settings.admin_whatsapp_display})</span>
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Step 5: Passenger Data (NO Promo Code input field) */}
             <div className="space-y-3 border-t border-slate-200 pt-5">
               <p className="text-xs font-semibold text-slate-700">
-                5. Data Pemesan Utama (untuk Konfirmasi WhatsApp & Email)
+                {bookingMode === 'vehicle' ? '4.' : bookingMode === 'both' ? '6.' : '5.'} Data
+                Pemesan Utama (untuk Konfirmasi WhatsApp & Email)
               </p>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3">
                 <div>
                   <label htmlFor="pax-name" className="block text-xs font-medium text-slate-600">
                     Nama Lengkap Sesuai KTP
@@ -1030,8 +1434,8 @@ export function BookingSection({
             </button>
           </form>
 
-          {/* Auto Fare & Schedule Preview Column */}
-          <aside className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:col-span-5 lg:self-start">
+          {/* Auto Fare & Schedule Preview Card */}
+          <aside className="rounded-2xl border border-slate-200 bg-white p-4">
             <p className="text-xs font-semibold text-sky-800">Rincian Tarif & Jadwal Otomatis</p>
             {selectedRoute && (
               <>
@@ -1054,10 +1458,18 @@ export function BookingSection({
                     <dt className="text-slate-500">Estimasi Tiba</dt>
                     <dd className="text-right text-slate-700">{selectedRoute.arrival_estimate}</dd>
                   </div>
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-slate-500">Kelas Penumpang</dt>
-                    <dd className="text-right font-semibold text-slate-900">{ticketClass}</dd>
-                  </div>
+                  {bookingMode !== 'vehicle' && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-slate-500">Jenis Tiket / Kelas</dt>
+                      <dd className="text-right">
+                        <span className="block font-semibold text-slate-900">{ticketClass}</span>
+                        <span className="font-mono block text-[11px] text-slate-500 tabular-nums">
+                          Dws {formatRupiah(pricing.dewasaUnit)} · Ank{' '}
+                          {formatRupiah(pricing.anakUnit)} · Byi {formatRupiah(pricing.bayiUnit)}
+                        </span>
+                      </dd>
+                    </div>
+                  )}
                   <div className="flex justify-between gap-4">
                     <dt className="text-slate-500">Rincian Penumpang</dt>
                     <dd className="text-right text-slate-900 tabular-nums">{paxSummaryText}</dd>

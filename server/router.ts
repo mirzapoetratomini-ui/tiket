@@ -4,6 +4,8 @@ import QRCode from 'qrcode';
 import { z } from 'zod';
 import {
   ETICKET_UPLOAD_DIR,
+  OWNER_UPLOAD_DIR,
+  PAYMENT_PROOF_UPLOAD_DIR,
   QRIS_UPLOAD_DIR,
   isMysqlConfigured,
 } from './config/env.ts';
@@ -29,7 +31,6 @@ import {
   listSyncLogs,
   runScheduledSourceMonitor,
 } from './components/com_schedules/scheduleScraper.ts';
-import { extractSchedulesFromImage } from './components/com_schedules/scheduleExtractor.ts';
 import {
   createBooking,
   getBookingByCode,
@@ -48,9 +49,10 @@ import { buildBookingConfirmationPayload } from './modules/mod_notifications/not
 import { buildJoomlaInstallPackageZip } from './modules/mod_joomla_export/zipBuilder.ts';
 import {
   eticketUpload,
+  ownerPhotoUpload,
+  paymentProofUpload,
   qrisImageUpload,
   resolveSafeUploadPath,
-  scheduleImageUpload,
 } from './modules/mod_uploads/uploadHandler.ts';
 
 export const apiRouter = Router();
@@ -203,17 +205,39 @@ apiRouter.post('/public/bookings', async (req, res) => {
   }
 });
 
-apiRouter.post('/public/bookings/:code/verify-qris', async (req, res) => {
-  try {
-    const paymentReference =
-      typeof req.body?.paymentReference === 'string' ? req.body.paymentReference : undefined;
-    const result = await verifyQrisDanaPayment(req.params.code, paymentReference);
-    res.json(result);
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Gagal memverifikasi pembayaran QRIS DANA.';
-    res.status(400).json({ error: message });
+apiRouter.post(
+  '/public/bookings/:code/verify-qris',
+  paymentProofUpload.single('paymentProof'),
+  async (req, res) => {
+    try {
+      if (!req.file) {
+        res.status(400).json({
+          error: 'Bukti bayar (foto/screenshot QRIS atau transfer nomor telepon) wajib diunggah.',
+        });
+        return;
+      }
+
+      const paymentReference =
+        typeof req.body?.paymentReference === 'string' ? req.body.paymentReference : undefined;
+      const rawChannel =
+        typeof req.body?.paymentChannel === 'string' ? req.body.paymentChannel.trim() : '';
+      const paymentMethod: 'QRIS DANA' | 'Transfer Nomor DANA' =
+        rawChannel === 'Transfer Nomor DANA' ? 'Transfer Nomor DANA' : 'QRIS DANA';
+
+      const result = await verifyQrisDanaPayment(req.params.code, {
+        paymentReference,
+        paymentMethod,
+        proofStoredFileName: req.file.filename,
+        proofOriginalFileName: req.file.originalname,
+      });
+      res.json(result);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Gagal memverifikasi pembayaran & bukti bayar.';
+      res.status(400).json({ error: message });
+    }
   }
-});
+);
 
 apiRouter.get('/public/bookings/lookup', async (req, res) => {
   try {
@@ -286,6 +310,15 @@ apiRouter.get('/uploads/qris/:filename', (req, res) => {
   const safePath = resolveSafeUploadPath(QRIS_UPLOAD_DIR, req.params.filename);
   if (!safePath || !fs.existsSync(safePath)) {
     res.status(404).json({ error: 'Gambar QRIS tidak ditemukan.' });
+    return;
+  }
+  res.sendFile(safePath);
+});
+
+apiRouter.get('/uploads/owner/:filename', (req, res) => {
+  const safePath = resolveSafeUploadPath(OWNER_UPLOAD_DIR, req.params.filename);
+  if (!safePath || !fs.existsSync(safePath)) {
+    res.status(404).json({ error: 'Foto pemilik usaha tidak ditemukan.' });
     return;
   }
   res.sendFile(safePath);
@@ -378,20 +411,26 @@ const settingsSchema = z.object({
   qris_dana_number: z.string().min(6).max(32),
   qris_payload_string: z.string().min(10).max(1000),
   promo_banner_text: z.string().min(2).max(255),
+  hero_title: z.string().min(2).max(255).optional(),
+  hero_description: z.string().min(2).max(1200).optional(),
+  owner_role: z.string().min(2).max(120).optional(),
+  owner_bio: z.string().min(2).max(1000).optional(),
+  footer_address: z.string().max(255).optional(),
+  footer_note: z.string().max(255).optional(),
 });
 
 apiRouter.put('/admin/settings', requireAdmin, async (req, res) => {
   try {
     const parsed = settingsSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: 'Data identitas usaha atau QRIS DANA tidak valid.' });
+      res.status(400).json({ error: 'Data profil usaha atau QRIS DANA tidak valid.' });
       return;
     }
     const updated = await updateAdminAppSettings(parsed.data);
     res.json({ settings: updated });
   } catch (err) {
     console.error('Update settings error:', err);
-    res.status(500).json({ error: 'Gagal memperbarui identitas usaha.' });
+    res.status(500).json({ error: 'Gagal memperbarui profil usaha.' });
   }
 });
 
@@ -415,6 +454,52 @@ apiRouter.post(
   }
 );
 
+apiRouter.post(
+  '/admin/settings/owner-photo',
+  requireAdmin,
+  ownerPhotoUpload.single('ownerPhoto'),
+  async (req, res) => {
+    try {
+      if (!req.file) {
+        res.status(400).json({ error: 'Berkas foto pemilik usaha wajib diunggah.' });
+        return;
+      }
+      const imageUrl = `/api/uploads/owner/${req.file.filename}`;
+      const updated = await updateAdminAppSettings({ owner_photo_url: imageUrl });
+      res.json({ settings: updated, imageUrl });
+    } catch (err) {
+      console.error('Upload owner photo error:', err);
+      res.status(500).json({ error: 'Gagal mengunggah foto pemilik usaha.' });
+    }
+  }
+);
+
+const passengerAgePriceSchema = z.object({
+  dewasa: z.number().int().min(0),
+  anak: z.number().int().min(0),
+  bayi: z.number().int().min(0),
+});
+
+const passengerTariffsSchema = z.object({
+  Ekonomi: passengerAgePriceSchema,
+  'Ekonomi Duduk': passengerAgePriceSchema,
+  'Ekonomi Tidur': passengerAgePriceSchema,
+  'Kelas 3 / Cabin': passengerAgePriceSchema,
+  'Kelas 3 (Sea View)': passengerAgePriceSchema,
+  'Kelas 2': passengerAgePriceSchema,
+  'Kelas 2 (Sea View)': passengerAgePriceSchema,
+  'Kelas 1': passengerAgePriceSchema,
+  VIP: passengerAgePriceSchema,
+});
+
+const vehicleTariffItemSchema = z.object({
+  golongan: z.string().min(1).max(16),
+  label: z.string().min(1).max(120),
+  price_kosong: z.number().int().min(0).nullable(),
+  price_isi: z.number().int().min(0).nullable(),
+  is_nego: z.boolean().optional(),
+});
+
 const scheduleSchema = z.object({
   id: z.number().int().positive().optional(),
   origin_port: z.string().min(2).max(80),
@@ -424,9 +509,11 @@ const scheduleSchema = z.object({
   departure_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   departure_time: z.string().min(4).max(16),
   arrival_estimate: z.string().min(2).max(64),
-  price_ekonomi: z.number().int().min(1000),
-  price_bisnis: z.number().int().min(1000),
-  price_vip: z.number().int().min(1000),
+  price_ekonomi: z.number().int().min(1000).optional(),
+  price_bisnis: z.number().int().min(1000).optional(),
+  price_vip: z.number().int().min(1000).optional(),
+  passenger_tariffs: passengerTariffsSchema.optional(),
+  vehicle_tariffs: z.array(vehicleTariffItemSchema).min(1).optional(),
   route_discount_amount: z.number().int().min(0),
   route_discount_label: z.string().max(120).nullable().optional(),
   seats_available: z.number().int().min(0).max(2000),
@@ -441,8 +528,23 @@ apiRouter.post('/admin/schedules', requireAdmin, async (req, res) => {
       res.status(400).json({ error: 'Data jadwal dan tarif kapal tidak valid.' });
       return;
     }
+    const pTariffs = parsed.data.passenger_tariffs;
+    const priceEkonomi = pTariffs?.Ekonomi.dewasa ?? parsed.data.price_ekonomi;
+    const priceBisnis = pTariffs?.['Kelas 2'].dewasa ?? parsed.data.price_bisnis;
+    const priceVip = pTariffs?.VIP.dewasa ?? parsed.data.price_vip;
+
+    if (!priceEkonomi || !priceBisnis || !priceVip) {
+      res.status(400).json({ error: 'Tarif kelas penumpang (Ekonomi, Kelas 2, VIP) wajib diisi.' });
+      return;
+    }
+
     const saved = await createOrUpdateSchedule({
       ...parsed.data,
+      price_ekonomi: priceEkonomi,
+      price_bisnis: priceBisnis,
+      price_vip: priceVip,
+      passenger_tariffs: pTariffs,
+      vehicle_tariffs: parsed.data.vehicle_tariffs,
       route_discount_label: parsed.data.route_discount_label || null,
       source_provider: parsed.data.source_provider || 'manual',
       is_active: parsed.data.is_active ?? 1,
@@ -479,31 +581,6 @@ apiRouter.post('/admin/schedules/sync', requireAdmin, async (_req, res) => {
   }
 });
 
-apiRouter.post(
-  '/admin/schedules/extract-image',
-  requireAdmin,
-  scheduleImageUpload.single('scheduleImage'),
-  async (req, res) => {
-    const file = req.file;
-    if (!file) {
-      res.status(400).json({ error: 'Pilih gambar jadwal kapal (PNG/JPG/WEBP).' });
-      return;
-    }
-    try {
-      const extracted = await extractSchedulesFromImage(file.path, file.mimetype);
-      res.json({ extracted });
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : 'Gagal mengekstrak jadwal dari gambar.';
-      res.status(400).json({ error: message });
-    } finally {
-      if (fs.existsSync(file.path)) {
-        fs.unlink(file.path, () => undefined);
-      }
-    }
-  }
-);
-
 apiRouter.post('/admin/bookings/:id/confirm-payment', requireAdmin, async (req, res) => {
   try {
     const bookingId = Number(req.params.id);
@@ -514,7 +591,7 @@ apiRouter.post('/admin/bookings/:id/confirm-payment', requireAdmin, async (req, 
     }
     const ref =
       typeof req.body?.paymentReference === 'string' ? req.body.paymentReference : undefined;
-    const result = await verifyQrisDanaPayment(existing.booking_code, ref);
+    const result = await verifyQrisDanaPayment(existing.booking_code, { paymentReference: ref });
     res.json(result);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Gagal mengonfirmasi pembayaran.';
@@ -584,6 +661,34 @@ apiRouter.get('/admin/bookings/:id/eticket-preview', requireAdmin, async (req, r
   } catch (err) {
     console.error('Admin preview eticket error:', err);
     res.status(500).json({ error: 'Gagal membuka berkas E-Tiket.' });
+  }
+});
+
+apiRouter.get('/admin/bookings/:id/payment-proof', requireAdmin, async (req, res) => {
+  try {
+    const bookingId = Number(req.params.id);
+    if (!Number.isInteger(bookingId) || bookingId <= 0) {
+      res.status(400).json({ error: 'ID pemesanan tidak valid.' });
+      return;
+    }
+    const booking = await getBookingById(bookingId);
+    if (!booking || !booking.payment_proof_path) {
+      res.status(404).json({ error: 'Bukti bayar belum diunggah untuk pemesanan ini.' });
+      return;
+    }
+    const safePath = resolveSafeUploadPath(PAYMENT_PROOF_UPLOAD_DIR, booking.payment_proof_path);
+    if (!safePath || !fs.existsSync(safePath)) {
+      res.status(404).json({ error: 'Berkas bukti bayar tidak ditemukan di server.' });
+      return;
+    }
+    if (req.query.download === '1') {
+      res.download(safePath, booking.payment_proof_name || booking.payment_proof_path);
+      return;
+    }
+    res.sendFile(safePath);
+  } catch (err) {
+    console.error('Admin preview payment proof error:', err);
+    res.status(500).json({ error: 'Gagal membuka bukti bayar.' });
   }
 });
 

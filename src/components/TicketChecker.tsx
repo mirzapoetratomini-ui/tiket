@@ -55,18 +55,18 @@ export function TicketChecker({
   }
 
   return (
-    <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-        <h2 className="font-display text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
-          Cek Status Pemesanan & Unduh E-Tiket Resmi
+    <section className="px-4 py-4">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <h2 className="font-display text-lg font-bold tracking-tight text-slate-950">
+          Cek Status & Unduh E-Tiket
         </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Masukkan Kode Pemesanan dan Nomor WhatsApp Anda untuk memantau proses penerbitan
-          reseller serta mengunduh berkas E-Tiket (PDF/PNG/JPG) saat sudah terbit.
+        <p className="mt-1 text-xs leading-relaxed text-slate-600">
+          Masukkan Kode Pemesanan dan Nomor WhatsApp untuk memantau proses penerbitan serta
+          mengunduh berkas E-Tiket resmi.
         </p>
 
-        <form onSubmit={handleLookup} className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-12">
-          <div className="sm:col-span-5">
+        <form onSubmit={handleLookup} className="mt-4 grid grid-cols-1 gap-3">
+          <div>
             <label htmlFor="lookup-code" className="block text-xs font-semibold text-slate-700">
               Kode Pemesanan
             </label>
@@ -81,7 +81,7 @@ export function TicketChecker({
             />
           </div>
 
-          <div className="sm:col-span-4">
+          <div>
             <label htmlFor="lookup-wa" className="block text-xs font-semibold text-slate-700">
               Nomor WhatsApp Pemesan
             </label>
@@ -96,16 +96,14 @@ export function TicketChecker({
             />
           </div>
 
-          <div className="flex items-end sm:col-span-3">
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
-            >
-              <Search className="h-4 w-4" />
-              <span>{loading ? 'Mencari...' : 'Periksa Tiket'}</span>
-            </button>
-          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+          >
+            <Search className="h-4 w-4" />
+            <span>{loading ? 'Mencari...' : 'Periksa Tiket'}</span>
+          </button>
         </form>
 
         <p className="mt-3 text-xs text-slate-500">
@@ -132,7 +130,9 @@ export function TicketChecker({
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-slate-500">Status Pembayaran QRIS DANA</p>
+                <p className="text-xs text-slate-500">
+                  Status Pembayaran ({result.booking.payment_method || 'QRIS DANA'})
+                </p>
                 <p
                   className={`text-sm font-bold ${
                     result.booking.payment_status === 'paid'
@@ -144,10 +144,15 @@ export function TicketChecker({
                     ? 'Lunas Terverifikasi'
                     : 'Menunggu Pembayaran'}
                 </p>
+                {result.booking.payment_proof_name && (
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Bukti: {result.booking.payment_proof_name}
+                  </p>
+                )}
               </div>
             </div>
 
-            <dl className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
               <div>
                 <dt className="text-slate-500">Kapal</dt>
                 <dd className="mt-0.5 font-semibold text-slate-900">
@@ -183,7 +188,7 @@ export function TicketChecker({
                 </dd>
               </div>
               {result.booking.vehicle_golongan && (
-                <div className="col-span-2 border-t border-slate-200 pt-2.5 sm:col-span-4">
+                <div className="col-span-2 border-t border-slate-200 pt-2.5">
                   <dt className="text-slate-500">Tiket Kendaraan</dt>
                   <dd className="mt-0.5 font-semibold text-slate-900">
                     Gol. {result.booking.vehicle_golongan} — {result.booking.vehicle_label} (

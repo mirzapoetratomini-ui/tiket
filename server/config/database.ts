@@ -29,6 +29,13 @@ export interface AppSettingsRecord {
   qris_payload_string: string;
   qris_image_url: string | null;
   promo_banner_text: string;
+  hero_title: string;
+  hero_description: string;
+  owner_photo_url: string | null;
+  owner_role: string;
+  owner_bio: string;
+  footer_address: string;
+  footer_note: string;
   updated_at: string;
 }
 
@@ -97,6 +104,9 @@ export interface BookingRecord {
   paid_amount: number;
   payment_method: string;
   payment_reference: string | null;
+  payment_proof_path?: string | null;
+  payment_proof_name?: string | null;
+  payment_proof_uploaded_at?: string | null;
   payment_status: 'unpaid' | 'pending_verification' | 'paid';
   paid_at: string | null;
   confirmation_wa_sent: number;
@@ -211,6 +221,16 @@ function createInitialStore(): LocalDatabaseStore {
       qris_image_url: null,
       promo_banner_text:
         'Tarif resmi KM. Dharma Kencana V (Penumpang 9 Kelas & Kendaraan Gol. II.A - VII) — Donggala, Pantoloan/Palu & Wani',
+      hero_title: 'Tiket Kapal Laut Resmi dari Donggala, Pantoloan & Wani',
+      hero_description:
+        'Layanan Pemesanan Tiket Kapal Laut Resmi & Cepat Sulawesi Tengah. Cek tarif resmi 9 kelas penumpang (Dewasa, Anak, Bayi) dan 12 golongan kendaraan (Gol. II.A s/d VII Kosong & Isi), bayar instan via QRIS DANA, lalu pantau penerbitan E-Tiket resmi Anda.',
+      owner_photo_url: null,
+      owner_role: 'Pemilik & Pengelola Resmi',
+      owner_bio:
+        'Melayani pemesanan resmi tiket penumpang dan kendaraan jalur laut Sulawesi Tengah secara cepat, transparan, dan terpercaya hingga E-Tiket resmi terbit.',
+      footer_address: 'Jl. Pelabuhan Donggala No. 12, Kab. Donggala, Sulawesi Tengah',
+      footer_note:
+        'Layanan resmi pemesanan tiket penumpang & kendaraan kapal laut wilayah Sulawesi Tengah.',
       updated_at: now,
     },
     admin_credentials: null,
@@ -594,6 +614,46 @@ function migrateStoreIfNeeded(store: LocalDatabaseStore): boolean {
       b.vehicle_is_nego = 0;
       changed = true;
     }
+    if (typeof b.payment_proof_path === 'undefined') {
+      b.payment_proof_path = null;
+      b.payment_proof_name = null;
+      b.payment_proof_uploaded_at = null;
+      changed = true;
+    }
+  }
+
+  // Pastikan app_settings memiliki field profil pemilik, hero, dan footer
+  const s = store.app_settings;
+  if (typeof s.hero_title !== 'string') {
+    s.hero_title = 'Tiket Kapal Laut Resmi dari Donggala, Pantoloan & Wani';
+    changed = true;
+  }
+  if (typeof s.hero_description !== 'string') {
+    s.hero_description =
+      'Layanan Pemesanan Tiket Kapal Laut Resmi & Cepat Sulawesi Tengah. Cek tarif resmi 9 kelas penumpang (Dewasa, Anak, Bayi) dan 12 golongan kendaraan (Gol. II.A s/d VII Kosong & Isi), bayar instan via QRIS DANA, lalu pantau penerbitan E-Tiket resmi Anda.';
+    changed = true;
+  }
+  if (typeof s.owner_photo_url === 'undefined') {
+    s.owner_photo_url = null;
+    changed = true;
+  }
+  if (typeof s.owner_role !== 'string') {
+    s.owner_role = 'Pemilik & Pengelola Resmi';
+    changed = true;
+  }
+  if (typeof s.owner_bio !== 'string') {
+    s.owner_bio =
+      'Melayani pemesanan resmi tiket penumpang dan kendaraan jalur laut Sulawesi Tengah secara cepat, transparan, dan terpercaya hingga E-Tiket resmi terbit.';
+    changed = true;
+  }
+  if (typeof s.footer_address !== 'string') {
+    s.footer_address = 'Jl. Pelabuhan Donggala No. 12, Kab. Donggala, Sulawesi Tengah';
+    changed = true;
+  }
+  if (typeof s.footer_note !== 'string') {
+    s.footer_note =
+      'Layanan resmi pemesanan tiket penumpang & kendaraan kapal laut wilayah Sulawesi Tengah.';
+    changed = true;
   }
 
   return changed;

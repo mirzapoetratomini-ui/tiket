@@ -30,6 +30,18 @@ export interface VehicleTariffItem {
 
 export type AppViewTab = 'booking' | 'schedules' | 'checker' | 'poster' | 'admin';
 
+export interface BookingSelectionOptions {
+  bookingMode?: 'passenger' | 'vehicle' | 'both';
+  ticketClass?: TicketClass;
+  vehicleGolongan?: string;
+  vehicleLoadType?: 'Kosong' | 'Isi';
+}
+
+export interface BookingSelectionRequest extends BookingSelectionOptions {
+  nonce: number;
+  routeId: number;
+}
+
 export interface AppSettings {
   id: number;
   app_name: string;
@@ -45,6 +57,13 @@ export interface AppSettings {
   qris_payload_string: string;
   qris_image_url: string | null;
   promo_banner_text: string;
+  hero_title: string;
+  hero_description: string;
+  owner_photo_url: string | null;
+  owner_role: string;
+  owner_bio: string;
+  footer_address: string;
+  footer_note: string;
   updated_at: string;
 }
 
@@ -102,6 +121,9 @@ export interface Booking {
   paid_amount: number;
   payment_method: string;
   payment_reference: string | null;
+  payment_proof_path?: string | null;
+  payment_proof_name?: string | null;
+  payment_proof_uploaded_at?: string | null;
   payment_status: 'unpaid' | 'pending_verification' | 'paid';
   paid_at: string | null;
   confirmation_wa_sent: number;
@@ -154,19 +176,4 @@ export interface SyncLog {
   parsed_count: number;
   summary_message: string;
   synced_at: string;
-}
-
-export interface ExtractedScheduleDraft {
-  origin_port: string;
-  destination_port: string;
-  ship_name: string;
-  operator_name: string;
-  departure_date: string;
-  departure_time: string;
-  arrival_estimate: string;
-  price_ekonomi: number;
-  price_bisnis: number;
-  price_vip: number;
-  route_discount_amount: number;
-  route_discount_label: string;
 }

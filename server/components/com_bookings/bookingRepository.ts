@@ -152,6 +152,9 @@ export async function createBooking(input: {
     paid_amount: 0,
     payment_method: 'QRIS DANA',
     payment_reference: null,
+    payment_proof_path: null,
+    payment_proof_name: null,
+    payment_proof_uploaded_at: null,
     payment_status: 'unpaid',
     paid_at: null,
     confirmation_wa_sent: 0,
@@ -198,7 +201,12 @@ export async function getBookingByCode(bookingCode: string): Promise<BookingReco
 
 export async function verifyQrisDanaPayment(
   bookingCode: string,
-  paymentReference?: string
+  options?: {
+    paymentReference?: string;
+    paymentMethod?: 'QRIS DANA' | 'Transfer Nomor DANA';
+    proofStoredFileName?: string | null;
+    proofOriginalFileName?: string | null;
+  }
 ): Promise<{
   booking: BookingRecord;
   confirmation: ReturnType<typeof buildBookingConfirmationPayload>;
@@ -209,28 +217,61 @@ export async function verifyQrisDanaPayment(
   }
 
   const settings = await getPublicAppSettings();
+  const methodLabel: 'QRIS DANA' | 'Transfer Nomor DANA' =
+    options?.paymentMethod === 'Transfer Nomor DANA' ? 'Transfer Nomor DANA' : 'QRIS DANA';
+  const refPrefix = methodLabel === 'Transfer Nomor DANA' ? 'DANA-HP' : 'DANA-QRIS';
   const ref =
-    paymentReference?.trim() ||
+    options?.paymentReference?.trim() ||
     existing.payment_reference ||
-    `DANA-QRIS-${Date.now().toString().slice(-6)}`;
+    `${refPrefix}-${Date.now().toString().slice(-6)}`;
   const nowIso = new Date().toISOString();
   const todayIso = nowIso.slice(0, 10);
-  const confirmation = buildBookingConfirmationPayload(existing, settings);
+  const proofPath = options?.proofStoredFileName || existing.payment_proof_path || null;
+  const proofName = options?.proofOriginalFileName || existing.payment_proof_name || null;
+  const proofUploadedAt = options?.proofStoredFileName
+    ? nowIso
+    : existing.payment_proof_uploaded_at || null;
+
+  const previewRecord: BookingRecord = {
+    ...existing,
+    payment_method: methodLabel,
+    payment_reference: ref,
+    payment_proof_path: proofPath,
+    payment_proof_name: proofName,
+    payment_proof_uploaded_at: proofUploadedAt,
+  };
+  const confirmation = buildBookingConfirmationPayload(previewRecord, settings);
 
   if (existing.payment_status !== 'paid') {
     if (isMysqlConfigured()) {
       const mysqlNow = nowIso.slice(0, 19).replace('T', ' ');
+      const mysqlProofAt = proofUploadedAt
+        ? proofUploadedAt.slice(0, 19).replace('T', ' ')
+        : null;
       await mysqlExecute(
         `UPDATE bookings SET
           payment_status = 'paid',
           paid_amount = total_amount,
+          payment_method = ?,
           payment_reference = ?,
+          payment_proof_path = ?,
+          payment_proof_name = ?,
+          payment_proof_uploaded_at = ?,
           paid_at = ?,
           confirmation_wa_sent = 1,
           confirmation_email_sent = 1,
           confirmation_log = ?
         WHERE id = ?`,
-        [ref, mysqlNow, confirmation.logText, existing.id]
+        [
+          methodLabel,
+          ref,
+          proofPath,
+          proofName,
+          mysqlProofAt,
+          mysqlNow,
+          confirmation.logText,
+          existing.id,
+        ]
       );
       await mysqlExecute(
         'UPDATE routes_schedules SET seats_available = GREATEST(seats_available - ?, 0) WHERE id = ?',
@@ -242,7 +283,11 @@ export async function verifyQrisDanaPayment(
       if (target) {
         target.payment_status = 'paid';
         target.paid_amount = target.total_amount;
+        target.payment_method = methodLabel;
         target.payment_reference = ref;
+        target.payment_proof_path = proofPath;
+        target.payment_proof_name = proofName;
+        target.payment_proof_uploaded_at = proofUploadedAt;
         target.paid_at = nowIso;
         target.confirmation_wa_sent = 1;
         target.confirmation_email_sent = 1;
@@ -260,19 +305,42 @@ export async function verifyQrisDanaPayment(
       ? ` + Kendaraan ${existing.vehicle_golongan} (${existing.vehicle_load_type})`
       : '';
 
+    const paxOrVehicleSummary =
+      existing.passenger_count > 0
+        ? `${existing.passenger_count} pax ${existing.ticket_class}${vehicleDesc}`
+        : `Khusus Kendaraan ${existing.vehicle_golongan || ''} (${existing.vehicle_load_type || 'Kosong'})`;
+
     await addCashLedgerEntry({
       entry_date: todayIso,
       entry_type: 'income',
       category: 'Penjualan Tiket',
-      description: `QRIS DANA ${existing.booking_code} (${existing.origin_port}-${existing.destination_port}, ${existing.passenger_count} pax ${existing.ticket_class}${vehicleDesc})`,
+      description: `${methodLabel} ${existing.booking_code} (${existing.origin_port}-${existing.destination_port}, ${paxOrVehicleSummary})`,
       amount: existing.total_amount,
       related_booking_code: existing.booking_code,
-      payment_channel: 'QRIS DANA',
+      payment_channel: methodLabel,
       created_by: 'Sistem Otomatis',
     });
+  } else if (options?.proofStoredFileName) {
+    if (isMysqlConfigured()) {
+      const mysqlProofAt = nowIso.slice(0, 19).replace('T', ' ');
+      await mysqlExecute(
+        `UPDATE bookings SET payment_proof_path = ?, payment_proof_name = ?, payment_proof_uploaded_at = ? WHERE id = ?`,
+        [proofPath, proofName, mysqlProofAt, existing.id]
+      );
+    } else {
+      const store = readLocalStore();
+      const target = store.bookings.find((b) => b.id === existing.id);
+      if (target) {
+        target.payment_proof_path = proofPath;
+        target.payment_proof_name = proofName;
+        target.payment_proof_uploaded_at = proofUploadedAt;
+        target.updated_at = nowIso;
+        writeLocalStore(store);
+      }
+    }
   }
 
-  const updated = (await getBookingById(existing.id)) || existing;
+  const updated = (await getBookingById(existing.id)) || previewRecord;
   return {
     booking: updated,
     confirmation: buildBookingConfirmationPayload(updated, settings),

@@ -1,12 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AppSettings, AppViewTab, RouteSchedule, SyncLog } from './types/index.ts';
-import { Navbar } from './components/Navbar.tsx';
+import {
+  AppSettings,
+  AppViewTab,
+  BookingSelectionOptions,
+  BookingSelectionRequest,
+  RouteSchedule,
+  SyncLog,
+} from './types/index.ts';
+import { BottomTabBar, Navbar } from './components/Navbar.tsx';
 import { HeroSection } from './components/HeroSection.tsx';
 import { BookingSection } from './components/BookingSection.tsx';
 import { ScheduleBoard } from './components/ScheduleBoard.tsx';
 import { TicketChecker } from './components/TicketChecker.tsx';
 import { PosterGenerator } from './components/PosterGenerator.tsx';
 import { AdminPanel } from './components/AdminPanel.tsx';
+import { OwnerProfileSection } from './components/OwnerProfileSection.tsx';
 import { buildAdminWhatsappUrl } from './utils/format.ts';
 
 export default function App() {
@@ -16,6 +24,7 @@ export default function App() {
   const [qrisQrDataUrl, setQrisQrDataUrl] = useState<string>('');
   const [latestSync, setLatestSync] = useState<SyncLog | null>(null);
   const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null);
+  const [bookingSelection, setBookingSelection] = useState<BookingSelectionRequest | null>(null);
 
   const [checkerPrefill, setCheckerPrefill] = useState<{ code: string; whatsapp: string }>({
     code: '',
@@ -48,15 +57,32 @@ export default function App() {
     loadBootstrap();
   }, [loadBootstrap]);
 
+  useEffect(() => {
+    if (settings?.app_name) {
+      document.title = settings.tagline
+        ? `${settings.app_name} — ${settings.tagline}`
+        : settings.app_name;
+    }
+  }, [settings]);
+
   function handleSelectTab(tab: AppViewTab) {
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function handleChooseRoute(routeId: number) {
+  function handleChooseRoute(routeId: number, options?: BookingSelectionOptions) {
     setSelectedRouteId(routeId);
+    if (options) {
+      setBookingSelection({
+        nonce: Date.now(),
+        routeId,
+        ...options,
+      });
+    }
     setActiveTab('booking');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.setTimeout(() => {
+      document.getElementById('booking-section')?.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
   }
 
   function handleGoToChecker(code: string, whatsapp: string) {
@@ -67,121 +93,137 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <p className="text-sm font-medium text-slate-600">
-          Memuat Donggala Bahari Express...
-        </p>
+      <div className="min-h-screen bg-slate-200/75">
+        <div className="mx-auto flex min-h-screen w-full max-w-[460px] items-center justify-center bg-slate-50 px-4 sm:border-x sm:border-slate-300/80">
+          <p className="text-sm font-medium text-slate-600">Memuat aplikasi tiket kapal...</p>
+        </div>
       </div>
     );
   }
 
   if (loadError || !settings) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-50 px-4 text-center">
-        <p className="font-display text-base font-bold text-slate-900">
-          Koneksi Server Terputus
-        </p>
-        <p className="text-sm text-slate-600">{loadError || 'Data awal tidak tersedia.'}</p>
-        <button
-          type="button"
-          onClick={() => {
-            setLoading(true);
-            loadBootstrap();
-          }}
-          className="min-h-[44px] rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-800"
-        >
-          Muat Ulang
-        </button>
+      <div className="min-h-screen bg-slate-200/75">
+        <div className="mx-auto flex min-h-screen w-full max-w-[460px] flex-col items-center justify-center gap-3 bg-slate-50 px-4 text-center sm:border-x sm:border-slate-300/80">
+          <p className="font-display text-base font-bold text-slate-900">
+            Koneksi Server Terputus
+          </p>
+          <p className="text-sm text-slate-600">{loadError || 'Data awal tidak tersedia.'}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              loadBootstrap();
+            }}
+            className="min-h-[44px] rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-800"
+          >
+            Muat Ulang
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 md:pb-8">
-      <Navbar settings={settings} activeTab={activeTab} onSelectTab={handleSelectTab} />
+    <div className="min-h-screen bg-slate-200/75">
+      {/* Unified Mobile Application Viewport Shell */}
+      <div className="mx-auto flex min-h-screen w-full max-w-[460px] flex-col bg-slate-50 sm:border-x sm:border-slate-300/80 sm:shadow-2xl">
+        <Navbar settings={settings} activeTab={activeTab} onSelectTab={handleSelectTab} />
 
-      <main>
-        {activeTab === 'booking' && (
-          <>
-            <HeroSection
-              settings={settings}
-              activeRoutesCount={schedules.length}
-              onStartBooking={() => {
-                document.getElementById('booking-section')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              onViewSchedules={() => handleSelectTab('schedules')}
-            />
-            <BookingSection
-              settings={settings}
+        <main className="flex-1 pb-4">
+          {activeTab === 'booking' && (
+            <>
+              <HeroSection
+                settings={settings}
+                activeRoutesCount={schedules.length}
+                onStartBooking={() => {
+                  document.getElementById('booking-section')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                onViewSchedules={() => handleSelectTab('schedules')}
+                onGoToCheckerTab={() => handleSelectTab('checker')}
+              />
+              <BookingSection
+                settings={settings}
+                schedules={schedules}
+                qrisQrDataUrl={qrisQrDataUrl}
+                selectedRouteId={selectedRouteId}
+                selectionRequest={bookingSelection}
+                onSelectRouteId={setSelectedRouteId}
+                onGoToChecker={handleGoToChecker}
+              />
+              <OwnerProfileSection settings={settings} />
+            </>
+          )}
+
+          {activeTab === 'schedules' && (
+            <ScheduleBoard
               schedules={schedules}
-              qrisQrDataUrl={qrisQrDataUrl}
-              selectedRouteId={selectedRouteId}
-              onSelectRouteId={setSelectedRouteId}
-              onGoToChecker={handleGoToChecker}
+              latestSync={latestSync}
+              onChooseRoute={handleChooseRoute}
             />
-          </>
-        )}
+          )}
 
-        {activeTab === 'schedules' && (
-          <ScheduleBoard
-            schedules={schedules}
-            latestSync={latestSync}
-            onChooseRoute={handleChooseRoute}
-          />
-        )}
+          {activeTab === 'checker' && (
+            <TicketChecker
+              settings={settings}
+              initialCode={checkerPrefill.code}
+              initialWhatsapp={checkerPrefill.whatsapp}
+            />
+          )}
 
-        {activeTab === 'checker' && (
-          <TicketChecker
-            settings={settings}
-            initialCode={checkerPrefill.code}
-            initialWhatsapp={checkerPrefill.whatsapp}
-          />
-        )}
+          {activeTab === 'poster' && (
+            <PosterGenerator settings={settings} schedules={schedules} />
+          )}
 
-        {activeTab === 'poster' && (
-          <PosterGenerator settings={settings} schedules={schedules} />
-        )}
+          {activeTab === 'admin' && <AdminPanel onDataChanged={loadBootstrap} />}
 
-        {activeTab === 'admin' && <AdminPanel onDataChanged={loadBootstrap} />}
-      </main>
-
-      <footer className="mt-10 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <div>
-            <p className="font-display font-bold text-slate-900">{settings.app_name}</p>
-            <p className="mt-0.5">
-              {settings.operational_region} · Pengelola: {settings.owner_name}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <a
-              href={buildAdminWhatsappUrl(
-                settings.admin_whatsapp,
-                `Halo Admin ${settings.app_name}, saya butuh bantuan pemesanan tiket kapal.`
+          {/* Compact Mobile App Footer */}
+          <footer className="mt-2 px-4 pt-2 pb-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-600">
+              <p className="font-display font-bold text-slate-950">{settings.app_name}</p>
+              <p className="mt-0.5 text-[11px] text-slate-600">
+                {settings.operational_region} · Pengelola: {settings.owner_name}
+              </p>
+              {settings.footer_address && (
+                <p className="mt-1 text-[11px] text-slate-500">Alamat: {settings.footer_address}</p>
               )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-sky-700 hover:underline"
-            >
-              WhatsApp Admin: {settings.admin_whatsapp_display}
-            </a>
-            <button
-              type="button"
-              onClick={() => handleSelectTab('checker')}
-              className="hover:text-slate-950 hover:underline"
-            >
-              Cek Tiket
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectTab('admin')}
-              className="hover:text-slate-950 hover:underline"
-            >
-              Portal Pengelola
-            </button>
-          </div>
-        </div>
-      </footer>
+              {settings.footer_note && (
+                <p className="mt-0.5 text-[11px] text-slate-500">{settings.footer_note}</p>
+              )}
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-2.5 text-[11px]">
+                <a
+                  href={buildAdminWhatsappUrl(
+                    settings.admin_whatsapp,
+                    `Halo Admin ${settings.app_name}, saya butuh bantuan pemesanan tiket kapal.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-sky-700 hover:underline"
+                >
+                  WA: {settings.admin_whatsapp_display}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleSelectTab('checker')}
+                  className="font-medium text-slate-600 hover:text-slate-950 hover:underline"
+                >
+                  Cek Tiket
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectTab('admin')}
+                  className="font-medium text-slate-600 hover:text-slate-950 hover:underline"
+                >
+                  Portal Pengelola
+                </button>
+              </div>
+            </div>
+          </footer>
+        </main>
+
+        <BottomTabBar activeTab={activeTab} onSelectTab={handleSelectTab} />
+      </div>
     </div>
   );
 }

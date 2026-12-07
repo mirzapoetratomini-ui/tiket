@@ -175,20 +175,20 @@ export function PosterGenerator({ settings, schedules }: PosterGeneratorProps) {
   const waShareUrl = buildAdminWhatsappUrl(settings.admin_whatsapp, shareText);
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6">
-        <h2 className="font-display text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
-          Generator Poster Promosi Siap Cetak & WhatsApp
+    <section className="px-4 py-4">
+      <div className="mb-4">
+        <h2 className="font-display text-lg font-bold tracking-tight text-slate-950">
+          Generator Poster Promosi
         </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Susun poster tarif & jadwal kapal laut resolusi tinggi (1080×1350px) untuk status
-          WhatsApp, grup pelanggan, atau dicetak di loket.
+        <p className="mt-1 text-xs leading-relaxed text-slate-600">
+          Susun poster tarif & jadwal kapal resolusi tinggi (1080×1350px) siap bagikan ke status
+          WhatsApp atau cetak.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="space-y-4">
         {/* Controls */}
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-5">
+        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
           <div>
             <label htmlFor="poster-title" className="block text-xs font-semibold text-slate-700">
               Judul Poster
@@ -255,7 +255,7 @@ export function PosterGenerator({ settings, schedules }: PosterGeneratorProps) {
             <span>Cantumkan info pembayaran QRIS DANA ({settings.qris_dana_number})</span>
           </label>
 
-          <div className="flex flex-col gap-2.5 border-t border-slate-200 pt-4 sm:flex-row">
+          <div className="flex flex-col gap-2.5 border-t border-slate-200 pt-4">
             <button
               type="button"
               onClick={handleDownloadPng}
@@ -287,10 +287,10 @@ export function PosterGenerator({ settings, schedules }: PosterGeneratorProps) {
         </div>
 
         {/* Live Poster Preview */}
-        <div className="flex justify-center rounded-2xl border border-slate-200 bg-slate-100 p-4 sm:p-6 lg:col-span-7">
+        <div className="flex justify-center rounded-2xl border border-slate-200 bg-slate-100 p-3">
           <canvas
             ref={canvasRef}
-            className="h-auto w-full max-w-[460px] rounded-xl border border-slate-300 bg-slate-900 shadow-sm"
+            className="h-auto w-full rounded-xl border border-slate-300 bg-slate-900 shadow-sm"
           />
         </div>
       </div>

@@ -22,6 +22,13 @@ CREATE TABLE IF NOT EXISTS app_settings (
   qris_payload_string TEXT NOT NULL,
   qris_image_url VARCHAR(255) NULL,
   promo_banner_text VARCHAR(255) NOT NULL DEFAULT 'Tarif resmi KM. Dharma Kencana V & armada Sulawesi Tengah — penumpang & kendaraan tanpa kode promo',
+  hero_title VARCHAR(255) NOT NULL DEFAULT 'Tiket Kapal Laut Resmi dari Donggala, Pantoloan & Wani',
+  hero_description TEXT NOT NULL,
+  owner_photo_url VARCHAR(255) NULL,
+  owner_role VARCHAR(120) NOT NULL DEFAULT 'Pemilik & Pengelola Resmi',
+  owner_bio TEXT NOT NULL,
+  footer_address VARCHAR(255) NOT NULL DEFAULT 'Jl. Pelabuhan Donggala No. 12, Kab. Donggala, Sulawesi Tengah',
+  footer_note VARCHAR(255) NOT NULL DEFAULT 'Pemesanan resmi tiket penumpang & kendaraan jalur laut Sulawesi Tengah.',
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -90,6 +97,9 @@ CREATE TABLE IF NOT EXISTS bookings (
   paid_amount INT UNSIGNED NOT NULL DEFAULT 0,
   payment_method VARCHAR(40) NOT NULL DEFAULT 'QRIS DANA',
   payment_reference VARCHAR(120) NULL,
+  payment_proof_path VARCHAR(255) NULL,
+  payment_proof_name VARCHAR(255) NULL,
+  payment_proof_uploaded_at DATETIME NULL,
   payment_status ENUM('unpaid', 'pending_verification', 'paid') NOT NULL DEFAULT 'unpaid',
   paid_at DATETIME NULL,
   confirmation_wa_sent TINYINT(1) NOT NULL DEFAULT 0,
@@ -135,7 +145,8 @@ CREATE TABLE IF NOT EXISTS sync_logs (
 INSERT INTO app_settings (
   id, app_name, tagline, operational_region, owner_name,
   admin_whatsapp, admin_whatsapp_display, admin_email,
-  qris_merchant_name, qris_nmid, qris_dana_number, qris_payload_string, promo_banner_text
+  qris_merchant_name, qris_nmid, qris_dana_number, qris_payload_string, promo_banner_text,
+  hero_title, hero_description, owner_role, owner_bio, footer_address, footer_note
 ) VALUES (
   1,
   'Donggala Bahari Express',
@@ -149,7 +160,13 @@ INSERT INTO app_settings (
   'ID1026384920194',
   '085299203889',
   '00020101021126610014ID.CO.DANA.WWW011893600915308529920388902152026000012345670303UMI51440014ID.CO.QRIS.WWW0215ID10263849201940303UMI5204472253033605802ID5925DONGGALA BAHARI EXPRESS6008DONGGALA6105943516304A1B2',
-  'Tarif resmi KM. Dharma Kencana V (Penumpang 9 Kelas & Kendaraan Gol. II.A - VII) — Donggala, Pantoloan/Palu & Wani'
+  'Tarif resmi KM. Dharma Kencana V (Penumpang 9 Kelas & Kendaraan Gol. II.A - VII) — Donggala, Pantoloan/Palu & Wani',
+  'Tiket Kapal Laut Resmi dari Donggala, Pantoloan & Wani',
+  'Layanan Pemesanan Tiket Kapal Laut Resmi & Cepat Sulawesi Tengah. Cek tarif resmi 9 kelas penumpang (Dewasa, Anak, Bayi) dan 12 golongan kendaraan (Gol. II.A s/d VII Kosong & Isi), bayar instan via QRIS DANA, lalu pantau penerbitan E-Tiket resmi Anda.',
+  'Pemilik & Pengelola Resmi',
+  'Melayani pemesanan resmi tiket penumpang dan kendaraan jalur laut Sulawesi Tengah secara cepat, transparan, dan terpercaya hingga E-Tiket resmi terbit.',
+  'Jl. Pelabuhan Donggala No. 12, Kab. Donggala, Sulawesi Tengah',
+  'Layanan resmi pemesanan tiket penumpang & kendaraan kapal laut wilayah Sulawesi Tengah.'
 ) ON DUPLICATE KEY UPDATE app_name = VALUES(app_name);
 
 INSERT INTO routes_schedules (
